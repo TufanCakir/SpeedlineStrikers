@@ -5,21 +5,21 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-import SwiftUI
 import SpriteKit
+import SwiftUI
 
 struct RaceView: View {
-    
+
     @Environment(\.scenePhase) private var scenePhase
 
     let mode: RaceMode
     let onExit: () -> Void
-    
-     @State private var showShop = false
+
+    @State private var showShop = false
     @State private var isPaused = false
-    
+
     @State private var scene: GameScene
-    
+
     var body: some View {
         SpriteView(scene: scene)
             .ignoresSafeArea()
@@ -44,17 +44,17 @@ struct RaceView: View {
         mode: RaceMode,
         onExit: @escaping () -> Void
     ) {
-        
+
         self.mode = mode
         self.onExit = onExit
-        
+
         let scene = GameScene()
-        
+
         scene.raceMode = mode
         scene.size = CGSize(width: 393, height: 852)
         scene.scaleMode = .aspectFill
         scene.anchorPoint = CGPoint(x: 0.5, y: 0.5)
-        
+
         _scene = State(initialValue: scene)
     }
 }

@@ -69,7 +69,9 @@ final class GameScene: SKScene {
 
     private func updateRaceClock() {
         guard let startedAt = clockStartedAt else { return }
-        elapsedTime = accumulatedRaceTime + ProcessInfo.processInfo.systemUptime - startedAt
+        elapsedTime =
+            accumulatedRaceTime + ProcessInfo.processInfo.systemUptime
+            - startedAt
     }
 
     func setRacePaused(_ paused: Bool) {
@@ -317,7 +319,9 @@ final class GameScene: SKScene {
     }
 
     private func finishAbility() {
-        if gameState == .racing && isAbilityActive && currentAbility.speedMultiplier > 1 {
+        if gameState == .racing && isAbilityActive
+            && currentAbility.speedMultiplier > 1
+        {
             GameMusicManager.shared.select("race")
         }
         abilityRemaining = 0

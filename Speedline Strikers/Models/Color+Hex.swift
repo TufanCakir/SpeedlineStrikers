@@ -12,7 +12,6 @@ extension Color {
     static let appBlue = Color(hex: "#0051FF")
     static let appGradientColors: [Color] = [.appBlue, .appWhite]
 
-
     init(hex: String) {
 
         let hex = hex.trimmingCharacters(

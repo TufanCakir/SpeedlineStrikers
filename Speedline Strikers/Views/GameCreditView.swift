@@ -5,7 +5,6 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-
 import SwiftUI
 
 struct GameCreditView: View {
@@ -26,10 +25,12 @@ struct GameCreditView: View {
                 )
 
             Text(credits.formatted())
-                .font(.system(
-                    .subheadline,
-                    design: .monospaced
-                ))
+                .font(
+                    .system(
+                        .subheadline,
+                        design: .monospaced
+                    )
+                )
                 .fontWeight(.bold)
                 .monospacedDigit()
                 .contentTransition(.numericText())

@@ -5,7 +5,6 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-
 import Foundation
 
 struct StudioExportPreset: Codable, Identifiable, Sendable {

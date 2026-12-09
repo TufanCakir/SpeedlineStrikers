@@ -5,7 +5,6 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-
 import SwiftUI
 
 struct GameIconView: View {
@@ -71,9 +70,11 @@ struct GameIconView: View {
 
             ctx.scaleBy(x: scale, y: scale)
 
-            let colors = gradientColors ?? icon.colors.map {
-                Color(hex: $0)
-            }
+            let colors =
+                gradientColors
+                ?? icon.colors.map {
+                    Color(hex: $0)
+                }
 
             let gradient = Gradient(
                 colors: colors.count >= 2

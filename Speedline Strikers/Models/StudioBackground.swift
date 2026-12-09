@@ -5,7 +5,6 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-
 import SwiftUI
 
 struct StudioBackground: Codable, Identifiable, Sendable {
@@ -58,7 +57,7 @@ struct StudioBackgroundView: View {
             LinearGradient(
                 colors: [
                     background.color(at: 0),
-                    background.color(at: 1)
+                    background.color(at: 1),
                 ],
                 startPoint: .bottomLeading,
                 endPoint: .topTrailing
@@ -82,10 +81,11 @@ struct StudioBackgroundView: View {
 
         Canvas { context, size in
 
-            let spacing = min(
-                size.width,
-                size.height
-            ) / 16
+            let spacing =
+                min(
+                    size.width,
+                    size.height
+                ) / 16
 
             guard spacing > 0 else { return }
 
@@ -169,7 +169,8 @@ struct StudioBackgroundView: View {
 
             for lane in 1...2 {
 
-                let x = left
+                let x =
+                    left
                     + roadWidth * CGFloat(lane) / 3
 
                 var marker = Path()
@@ -187,7 +188,7 @@ struct StudioBackgroundView: View {
                         lineWidth: lineWidth,
                         dash: [
                             size.width * 0.08,
-                            size.width * 0.08
+                            size.width * 0.08,
                         ]
                     )
                 )

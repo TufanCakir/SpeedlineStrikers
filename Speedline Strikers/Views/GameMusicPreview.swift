@@ -75,10 +75,13 @@ struct GameMusicPreview: View {
 
                 VStack(spacing: 24) {
 
-                    Picker("Soundtrack", selection: Binding(
-                        get: { music.selectedID },
-                        set: { music.select($0) }
-                    )) {
+                    Picker(
+                        "Soundtrack",
+                        selection: Binding(
+                            get: { music.selectedID },
+                            set: { music.select($0) }
+                        )
+                    ) {
                         ForEach(music.tracks) { track in
                             Text("\(track.name) · \(track.style)").tag(track.id)
                         }

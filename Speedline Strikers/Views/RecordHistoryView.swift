@@ -84,8 +84,8 @@ struct RecordHistoryView: View {
                 .padding(.vertical, 10)
                 .background(
                     selectedModeID == id
-                    ? Color.appBlue.opacity(0.35)
-                    : Color.white.opacity(0.06),
+                        ? Color.appBlue.opacity(0.35)
+                        : Color.white.opacity(0.06),
                     in: RoundedRectangle(cornerRadius: 8)
                 )
         }
@@ -121,7 +121,7 @@ struct RecordHistoryView: View {
 
                     Text(
                         mode?.name.uppercased()
-                        ?? record.modeID.uppercased()
+                            ?? record.modeID.uppercased()
                     )
                     .font(.headline)
                     .italic()
@@ -180,14 +180,14 @@ struct RecordHistoryView: View {
 
                     Text(
                         record.completed
-                        ? "COMPLETED"
-                        : "RACE OVER"
+                            ? "COMPLETED"
+                            : "RACE OVER"
                     )
                     .font(.caption2.bold())
                     .foregroundStyle(
                         record.completed
-                        ? Color.green
-                        : Color.secondary
+                            ? Color.green
+                            : Color.secondary
                     )
                 }
             }

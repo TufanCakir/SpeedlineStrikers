@@ -119,7 +119,8 @@ struct AbilityButton: View {
                 .rotationEffect(.degrees(-90))
                 .padding(ringWidth / 2)
 
-            Image(systemName: ability.icon)
+            GameIconView(id: ability.icon)
+                .frame(width: 28, height: 28)
                 .font(
                     .system(
                         size: 25,

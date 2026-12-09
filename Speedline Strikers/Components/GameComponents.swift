@@ -51,10 +51,13 @@ struct GameHeader: View {
 
                 Button(action: onBack) {
 
-                    GameIconView(id: "back", gradientColors: Color.appGradientColors)
-                        .frame(width: 24, height: 24)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                    GameIconView(
+                        id: "back",
+                        gradientColors: Color.appGradientColors
+                    )
+                    .frame(width: 24, height: 24)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")

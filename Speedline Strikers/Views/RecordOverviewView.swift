@@ -15,7 +15,7 @@ struct RecordOverviewView: View {
 
     private let columns = [
         GridItem(.flexible()),
-        GridItem(.flexible())
+        GridItem(.flexible()),
     ]
 
     private var formattedTopSpeed: String {
@@ -196,7 +196,8 @@ struct RecordOverviewView: View {
 
             let races = manager.races(with: id)
 
-            let usage = Double(races)
+            let usage =
+                Double(races)
                 / Double(max(1, manager.totalRaces))
 
             VStack(alignment: .leading, spacing: 12) {

@@ -1,4 +1,3 @@
-
 //
 //  HypercarStudioView.swift
 //  Speedline Strikers
@@ -601,11 +600,13 @@ struct HypercarStudioView: View {
                                     .minimumScaleFactor(0.7)
 
                                 Text(car.rarity.uppercased())
-                                    .font(.system(
-                                        size: 8,
-                                        weight: .bold,
-                                        design: .monospaced
-                                    ))
+                                    .font(
+                                        .system(
+                                            size: 8,
+                                            weight: .bold,
+                                            design: .monospaced
+                                        )
+                                    )
                                     .foregroundStyle(car.color)
                             }
                             .frame(width: 108)
@@ -840,7 +841,7 @@ struct HypercarStudioView: View {
             LazyVGrid(
                 columns: [
                     GridItem(.flexible()),
-                    GridItem(.flexible())
+                    GridItem(.flexible()),
                 ],
                 spacing: 10
             ) {
@@ -879,10 +880,12 @@ struct HypercarStudioView: View {
                                     .minimumScaleFactor(0.7)
 
                                 Text(item.resolution)
-                                    .font(.system(
-                                        size: 9,
-                                        design: .monospaced
-                                    ))
+                                    .font(
+                                        .system(
+                                            size: 9,
+                                            design: .monospaced
+                                        )
+                                    )
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
@@ -1122,7 +1125,8 @@ struct HypercarStudioView: View {
 
             let data = try renderData()
 
-            shareURL = try StudioExportManager
+            shareURL =
+                try StudioExportManager
                 .createShareFile(
                     data: data,
                     name: "\(selectedCar.id)-\(preset.id)"

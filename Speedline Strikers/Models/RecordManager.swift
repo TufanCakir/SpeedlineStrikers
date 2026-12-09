@@ -5,8 +5,8 @@
 //  Created by Tufan Cakir on 09.12.26.
 //
 
-import Foundation
 import Combine
+import Foundation
 
 @MainActor
 final class RecordManager: ObservableObject {
@@ -29,9 +29,11 @@ final class RecordManager: ObservableObject {
 
     private func load() {
 
-        guard FileManager.default.fileExists(
-            atPath: fileURL.path
-        ) else {
+        guard
+            FileManager.default.fileExists(
+                atPath: fileURL.path
+            )
+        else {
             return
         }
 
@@ -83,9 +85,11 @@ final class RecordManager: ObservableObject {
 
     func add(_ record: RaceRecord) {
 
-        guard !records.contains(where: {
-            $0.id == record.id
-        }) else {
+        guard
+            !records.contains(where: {
+                $0.id == record.id
+            })
+        else {
             return
         }
 
@@ -171,13 +175,15 @@ final class RecordManager: ObservableObject {
 
         case "sprint":
 
-            return results
+            return
+                results
                 .filter { $0.completed }
                 .min { $0.duration < $1.duration }
 
         case "time_attack":
 
-            return results
+            return
+                results
                 .filter { $0.completed }
                 .max { $0.distance < $1.distance }
 

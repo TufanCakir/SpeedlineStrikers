@@ -20,10 +20,12 @@ struct GameIcon: Codable, Identifiable, Sendable {
     let paths: [[[CGFloat]]]
 
     static var catalog: [GameIcon] {
+
         GameDatabase.shared.icons
     }
 
     static func find(_ id: String) -> GameIcon? {
-        catalog.first { $0.id == id }
+
+        GameDatabase.shared.icon(id: id)
     }
 }

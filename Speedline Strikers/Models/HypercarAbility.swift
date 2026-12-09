@@ -28,10 +28,13 @@ struct HypercarAbility: Codable, Identifiable, Sendable {
     }
 
     static var catalog: [HypercarAbility] {
+
         GameDatabase.shared.abilities
     }
 
     static func find(_ id: String) -> HypercarAbility {
-        catalog.first { $0.id == id } ?? catalog[0]
+
+        GameDatabase.shared.ability(id: id)
+            ?? catalog[0]
     }
 }

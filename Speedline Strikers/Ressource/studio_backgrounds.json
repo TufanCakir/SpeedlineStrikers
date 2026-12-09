@@ -16,6 +16,54 @@
         ]
     },
     {
+        "id": "graphite",
+        "name": "Graphite",
+        "type": "solid",
+        "colors": [
+            "#262626"
+        ]
+    },
+    {
+        "id": "silver",
+        "name": "Silver",
+        "type": "solid",
+        "colors": [
+            "#C0C0C0"
+        ]
+    },
+    {
+        "id": "pure_blue",
+        "name": "Pure Blue",
+        "type": "solid",
+        "colors": [
+            "#0051FF"
+        ]
+    },
+    {
+        "id": "pure_red",
+        "name": "Pure Red",
+        "type": "solid",
+        "colors": [
+            "#DC2626"
+        ]
+    },
+    {
+        "id": "pure_purple",
+        "name": "Pure Purple",
+        "type": "solid",
+        "colors": [
+            "#7C3AED"
+        ]
+    },
+    {
+        "id": "pure_gold",
+        "name": "Pure Gold",
+        "type": "solid",
+        "colors": [
+            "#EAB308"
+        ]
+    },
+    {
         "id": "speedline_strikers",
         "name": "Speedline Strikers",
         "type": "gradient",
@@ -43,12 +91,186 @@
         ]
     },
     {
+        "id": "crimson",
+        "name": "Crimson",
+        "type": "gradient",
+        "colors": [
+            "#100000",
+            "#DC2626"
+        ]
+    },
+    {
+        "id": "inferno",
+        "name": "Inferno",
+        "type": "gradient",
+        "colors": [
+            "#7F1D1D",
+            "#FF4500",
+            "#FBBF24"
+        ]
+    },
+    {
+        "id": "frozen",
+        "name": "Frozen",
+        "type": "gradient",
+        "colors": [
+            "#075985",
+            "#38BDF8",
+            "#E0F2FE"
+        ]
+    },
+    {
+        "id": "void",
+        "name": "Void",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#3B0764",
+            "#9333EA"
+        ]
+    },
+    {
+        "id": "toxic",
+        "name": "Toxic",
+        "type": "gradient",
+        "colors": [
+            "#052E16",
+            "#16A34A",
+            "#A3E635"
+        ]
+    },
+    {
+        "id": "abyss",
+        "name": "Abyss",
+        "type": "gradient",
+        "colors": [
+            "#001015",
+            "#115E59",
+            "#2DD4BF"
+        ]
+    },
+    {
+        "id": "sunset",
+        "name": "Sunset",
+        "type": "gradient",
+        "colors": [
+            "#581C87",
+            "#DB2777",
+            "#FB923C"
+        ]
+    },
+    {
+        "id": "aurora",
+        "name": "Aurora",
+        "type": "gradient",
+        "colors": [
+            "#0F172A",
+            "#7C3AED",
+            "#22D3EE"
+        ]
+    },
+    {
+        "id": "obsidian",
+        "name": "Obsidian",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#171717",
+            "#404040"
+        ]
+    },
+    {
+        "id": "platinum",
+        "name": "Platinum",
+        "type": "gradient",
+        "colors": [
+            "#475569",
+            "#CBD5E1",
+            "#FFFFFF"
+        ]
+    },
+    {
+        "id": "titanium",
+        "name": "Titanium",
+        "type": "gradient",
+        "colors": [
+            "#1E293B",
+            "#64748B",
+            "#CBD5E1"
+        ]
+    },
+    {
+        "id": "black_gold",
+        "name": "Black Gold",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#422006",
+            "#EAB308"
+        ]
+    },
+    {
+        "id": "rose_gold",
+        "name": "Rose Gold",
+        "type": "gradient",
+        "colors": [
+            "#881337",
+            "#FDA4AF",
+            "#FFE4E6"
+        ]
+    },
+    {
+        "id": "monochrome",
+        "name": "Monochrome",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#FFFFFF"
+        ]
+    },
+    {
         "id": "grid",
         "name": "Grid",
         "type": "grid",
         "colors": [
             "#101010",
             "#35435C"
+        ]
+    },
+    {
+        "id": "blueprint",
+        "name": "Blueprint",
+        "type": "grid",
+        "colors": [
+            "#00102F",
+            "#0051FF"
+        ]
+    },
+    {
+        "id": "crimson_grid",
+        "name": "Crimson Grid",
+        "type": "grid",
+        "colors": [
+            "#100305",
+            "#DC2626"
+        ]
+    },
+    {
+        "id": "matrix_grid",
+        "name": "Matrix Grid",
+        "type": "grid",
+        "colors": [
+            "#031005",
+            "#22C55E"
+        ]
+    },
+    {
+        "id": "white_grid",
+        "name": "White Grid",
+        "type": "grid",
+        "colors": [
+            "#FFFFFF",
+            "#CBD5E1"
         ]
     },
     {
@@ -59,6 +281,46 @@
             "#111111",
             "#303030",
             "#0047FF"
+        ]
+    },
+    {
+        "id": "midnight_track",
+        "name": "Midnight Highway",
+        "type": "track",
+        "colors": [
+            "#050507",
+            "#17191E",
+            "#0047FF"
+        ]
+    },
+    {
+        "id": "crimson_track",
+        "name": "Crimson District",
+        "type": "track",
+        "colors": [
+            "#100305",
+            "#251317",
+            "#FF003C"
+        ]
+    },
+    {
+        "id": "frozen_track",
+        "name": "Frozen Expressway",
+        "type": "track",
+        "colors": [
+            "#07151F",
+            "#263B48",
+            "#A8EFFF"
+        ]
+    },
+    {
+        "id": "golden_track",
+        "name": "Golden Horizon",
+        "type": "track",
+        "colors": [
+            "#080808",
+            "#181818",
+            "#FFD700"
         ]
     },
     {
