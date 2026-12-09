@@ -1,0 +1,51 @@
+
+[
+    {
+        "id": "app_icon",
+        "name": "App Icon",
+        "width": 1024,
+        "height": 1024
+    },
+    {
+        "id": "social_post",
+        "name": "Social Post",
+        "width": 1080,
+        "height": 1080
+    },
+    {
+        "id": "portrait",
+        "name": "Portrait Post",
+        "width": 1080,
+        "height": 1350
+    },
+    {
+        "id": "story",
+        "name": "Story",
+        "width": 1080,
+        "height": 1920
+    },
+    {
+        "id": "wallpaper",
+        "name": "Wallpaper",
+        "width": 1440,
+        "height": 2560
+    },
+    {
+        "id": "landscape",
+        "name": "Landscape",
+        "width": 1920,
+        "height": 1080
+    },
+    {
+        "id": "ultra_hd",
+        "name": "Ultra HD",
+        "width": 3840,
+        "height": 2160
+    },
+    {
+        "id": "sprite",
+        "name": "Sprite",
+        "width": 512,
+        "height": 512
+    }
+]

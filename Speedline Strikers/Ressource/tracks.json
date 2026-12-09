@@ -1,0 +1,15 @@
+[
+    {
+        "id": "midnight",
+        "name": "Midnight Highway",
+        "backgroundColor": "#050507",
+        "roadColor": "#17191E",
+        "markerColor": "#0047FF",
+        "borderColor": "#FFFFFF",
+        "speedlineColor": "#0047FF",
+        "laneCount": 3,
+        "markerSpacing": 110,
+        "length": 800,
+        "trafficDensity": 1.0
+    }
+]

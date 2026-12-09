@@ -1,0 +1,153 @@
+[
+    {
+        "id": "audio",
+        "title": "AUDIO",
+        "items": [
+            {
+                "id": "musicEnabled",
+                "title": "Music",
+                "icon": "settings_music",
+                "type": "toggle",
+                "defaultValue": "true",
+                "enabled": false
+            },
+            {
+                "id": "musicVolume",
+                "title": "Music Volume",
+                "icon": "settings_sound",
+                "type": "slider",
+                "defaultValue": "0.7",
+                "enabled": false
+            },
+            {
+                "id": "soundEnabled",
+                "title": "Sound Effects",
+                "icon": "settings_sound",
+                "type": "toggle",
+                "defaultValue": "true",
+                "enabled": false
+            },
+            {
+                "id": "soundVolume",
+                "title": "Effects Volume",
+                "icon": "settings_sound",
+                "type": "slider",
+                "defaultValue": "0.85",
+                "enabled": false
+            }
+        ]
+    },
+    {
+        "id": "controls",
+        "title": "CONTROLS",
+        "items": [
+            {
+                "id": "steeringMode",
+                "title": "Steering",
+                "icon": "mode_free_drive",
+                "type": "picker",
+                "defaultValue": "both",
+                "options": [
+                    {
+                        "id": "tap",
+                        "title": "Tap"
+                    },
+                    {
+                        "id": "swipe",
+                        "title": "Swipe"
+                    },
+                    {
+                        "id": "both",
+                        "title": "Both"
+                    }
+                ]
+            },
+            {
+                "id": "hapticsEnabled",
+                "title": "Haptic Feedback",
+                "icon": "settings_haptics",
+                "type": "toggle",
+                "defaultValue": "true",
+                "enabled": false
+            }
+        ]
+    },
+    {
+        "id": "graphics",
+        "title": "GRAPHICS",
+        "items": [
+            {
+                "id": "frameRate",
+                "title": "Frame Rate",
+                "icon": "settings_fps",
+                "type": "picker",
+                "defaultValue": "60",
+                "options": [
+                    {
+                        "id": "30",
+                        "title": "30 FPS"
+                    },
+                    {
+                        "id": "60",
+                        "title": "60 FPS"
+                    },
+                    {
+                        "id": "120",
+                        "title": "120 FPS"
+                    }
+                ]
+            },
+            {
+                "id": "speedlinesEnabled",
+                "title": "Speedlines",
+                "icon": "settings_speedlines",
+                "type": "toggle",
+                "defaultValue": "true"
+            },
+            {
+                "id": "abilityEffectsEnabled",
+                "title": "Ability Effects",
+                "icon": "settings_effects",
+                "type": "toggle",
+                "defaultValue": "true"
+            },
+            {
+                "id": "damageFlashEnabled",
+                "title": "Damage Flash",
+                "icon": "mode_survival",
+                "type": "toggle",
+                "defaultValue": "true"
+            }
+        ]
+    },
+    {
+        "id": "gameplay",
+        "title": "GAMEPLAY",
+        "items": [
+            {
+                "id": "speedUnit",
+                "title": "Speed Unit",
+                "icon": "settings_fps",
+                "type": "picker",
+                "defaultValue": "kmh",
+                "options": [
+                    {
+                        "id": "kmh",
+                        "title": "KM/H"
+                    },
+                    {
+                        "id": "mph",
+                        "title": "MPH"
+                    }
+                ]
+            },
+            {
+                "id": "floatingRewardsEnabled",
+                "title": "Floating Rewards",
+                "icon": "credits",
+                "type": "toggle",
+                "defaultValue": "true"
+            }
+        ]
+    }
+]

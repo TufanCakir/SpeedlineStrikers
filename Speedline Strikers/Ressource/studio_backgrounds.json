@@ -1,0 +1,70 @@
+[
+    {
+        "id": "black",
+        "name": "Black",
+        "type": "solid",
+        "colors": [
+            "#000000"
+        ]
+    },
+    {
+        "id": "white",
+        "name": "White",
+        "type": "solid",
+        "colors": [
+            "#FFFFFF"
+        ]
+    },
+    {
+        "id": "speedline_strikers",
+        "name": "Speedline Strikers",
+        "type": "gradient",
+        "colors": [
+            "#FFFFFF",
+            "#0051FF"
+        ]
+    },
+    {
+        "id": "royal_blue",
+        "name": "Royal Blue",
+        "type": "gradient",
+        "colors": [
+            "#00102F",
+            "#0047FF"
+        ]
+    },
+    {
+        "id": "midnight",
+        "name": "Midnight",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#263653"
+        ]
+    },
+    {
+        "id": "grid",
+        "name": "Grid",
+        "type": "grid",
+        "colors": [
+            "#101010",
+            "#35435C"
+        ]
+    },
+    {
+        "id": "track",
+        "name": "Race Track",
+        "type": "track",
+        "colors": [
+            "#111111",
+            "#303030",
+            "#0047FF"
+        ]
+    },
+    {
+        "id": "transparent",
+        "name": "Transparent",
+        "type": "transparent",
+        "colors": []
+    }
+]

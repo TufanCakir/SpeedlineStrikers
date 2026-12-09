@@ -1,0 +1,130 @@
+[
+    {
+        "id": "menu",
+        "name": "Neon Horizon",
+        "style": "Synthwave",
+        "bpm": 110,
+        "bass": [
+            45,
+            45,
+            48,
+            48,
+            41,
+            41,
+            43,
+            43
+        ],
+        "lead": [
+            69,
+            72,
+            76,
+            72,
+            65,
+            69,
+            72,
+            69
+        ],
+        "bassLevel": 0.2,
+        "leadLevel": 0.17,
+        "kickLevel": 0.18,
+        "hatLevel": 0.015,
+        "snareLevel": 0.06,
+        "beatCount": 16
+    },
+    {
+        "id": "race",
+        "name": "Velocity",
+        "style": "Techno",
+        "bpm": 140,
+        "bass": [
+            45,
+            45,
+            48,
+            45,
+            41,
+            41,
+            43,
+            41
+        ],
+        "lead": [
+            69,
+            72,
+            76,
+            72,
+            65,
+            69,
+            72,
+            69
+        ],
+        "bassLevel": 0.3,
+        "leadLevel": 0.14,
+        "kickLevel": 0.35,
+        "hatLevel": 0.045,
+        "snareLevel": 0.12,
+        "beatCount": 16
+    },
+    {
+        "id": "nitro",
+        "name": "Overdrive",
+        "style": "Bass",
+        "bpm": 160,
+        "bass": [
+            33,
+            33,
+            36,
+            33,
+            38,
+            38,
+            36,
+            35
+        ],
+        "lead": [
+            69,
+            76,
+            81,
+            76,
+            71,
+            78,
+            83,
+            78
+        ],
+        "bassLevel": 0.48,
+        "leadLevel": 0.15,
+        "kickLevel": 0.38,
+        "hatLevel": 0.06,
+        "snareLevel": 0.14,
+        "beatCount": 16
+    },
+    {
+        "id": "gameOver",
+        "name": "Afterglow",
+        "style": "Electronic",
+        "bpm": 80,
+        "bass": [
+            45,
+            45,
+            41,
+            41,
+            48,
+            48,
+            43,
+            43
+        ],
+        "lead": [
+            76,
+            72,
+            69,
+            67,
+            65,
+            69,
+            72,
+            69
+        ],
+        "bassLevel": 0.13,
+        "leadLevel": 0.17,
+        "kickLevel": 0.06,
+        "hatLevel": 0.005,
+        "snareLevel": 0.025,
+        "beatCount": 16
+    }
+]

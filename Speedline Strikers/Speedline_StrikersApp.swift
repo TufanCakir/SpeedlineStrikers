@@ -12,6 +12,8 @@ struct Speedline_StrikersApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .tint(Color.appBlue)
+                .preferredColorScheme(.dark)
         }
     }
 }

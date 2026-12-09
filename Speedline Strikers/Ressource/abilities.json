@@ -1,0 +1,50 @@
+[
+    {
+        "id": "creditBoost",
+        "name": "Credit Boost",
+        "description": "Earn 20% more credits.",
+        "icon": "hexagon.fill",
+        "duration": 0,
+        "cooldown": 0,
+        "isPassive": true,
+        "creditMultiplier": 1.2,
+        "speedMultiplier": 1.0,
+        "collisionProtection": false
+    },
+    {
+        "id": "nitroRush",
+        "name": "Nitro Rush",
+        "description": "Temporarily increase your speed.",
+        "icon": "bolt.fill",
+        "duration": 3,
+        "cooldown": 12,
+        "isPassive": false,
+        "creditMultiplier": 1.0,
+        "speedMultiplier": 1.5,
+        "collisionProtection": false
+    },
+    {
+        "id": "phaseShift",
+        "name": "Phase Shift",
+        "description": "Temporarily ignore collision damage.",
+        "icon": "shield.fill",
+        "duration": 4,
+        "cooldown": 18,
+        "isPassive": false,
+        "creditMultiplier": 1.0,
+        "speedMultiplier": 1.0,
+        "collisionProtection": true
+    },
+    {
+        "id": "overdrive",
+        "name": "Overdrive",
+        "description": "Maximum boost and collision protection.",
+        "icon": "flame.fill",
+        "duration": 5,
+        "cooldown": 25,
+        "isPassive": false,
+        "creditMultiplier": 1.0,
+        "speedMultiplier": 1.8,
+        "collisionProtection": true
+    }
+]

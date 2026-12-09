@@ -1,0 +1,74 @@
+[
+    {
+        "id": "endless",
+        "name": "Endless",
+        "description": "Drive without limits.",
+        "icon": "mode_endless",
+        "accentColor": "#0047FF",
+        "timeLimit": null,
+        "distanceGoal": null,
+        "collisionDamage": 25,
+        "trafficMultiplier": 1.0,
+        "creditMultiplier": 1.0
+    },
+    {
+        "id": "time_attack",
+        "name": "Time Attack",
+        "description": "Race against the clock.",
+        "icon": "mode_time_attack",
+        "accentColor": "#FF9500",
+        "timeLimit": 60,
+        "distanceGoal": null,
+        "collisionDamage": 25,
+        "trafficMultiplier": 1.2,
+        "creditMultiplier": 1.5
+    },
+    {
+        "id": "survival",
+        "name": "Survival",
+        "description": "One collision ends the race.",
+        "icon": "mode_survival",
+        "accentColor": "#FF3030",
+        "timeLimit": null,
+        "distanceGoal": null,
+        "collisionDamage": 9999,
+        "trafficMultiplier": 1.5,
+        "creditMultiplier": 2.0
+    },
+    {
+        "id": "sprint",
+        "name": "Sprint",
+        "description": "Reach the finish line.",
+        "icon": "mode_sprint",
+        "accentColor": "#9333EA",
+        "timeLimit": null,
+        "distanceGoal": 5000,
+        "collisionDamage": 25,
+        "trafficMultiplier": 1.0,
+        "creditMultiplier": 1.5
+    },
+    {
+        "id": "traffic_rush",
+        "name": "Traffic Rush",
+        "description": "Extreme traffic density.",
+        "icon": "mode_traffic_rush",
+        "accentColor": "#EAB308",
+        "timeLimit": null,
+        "distanceGoal": null,
+        "collisionDamage": 25,
+        "trafficMultiplier": 2.0,
+        "creditMultiplier": 2.0
+    },
+    {
+        "id": "free_drive",
+        "name": "Free Drive",
+        "description": "Enjoy driving without damage.",
+        "icon": "mode_free_drive",
+        "accentColor": "#22C55E",
+        "timeLimit": null,
+        "distanceGoal": null,
+        "collisionDamage": 0,
+        "trafficMultiplier": 0.5,
+        "creditMultiplier": 0.0
+    }
+]

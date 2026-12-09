@@ -1,0 +1,203 @@
+//
+//  RecordManager.swift
+//  Speedline Strikers
+//
+//  Created by Tufan Cakir on 09.12.26.
+//
+
+import Foundation
+import Combine
+
+@MainActor
+final class RecordManager: ObservableObject {
+
+    static let shared = RecordManager()
+
+    @Published private(set) var records: [RaceRecord] = []
+    @Published private(set) var storageError: String?
+
+    private var canSave = true
+
+    private let fileURL = URL.applicationSupportDirectory
+        .appendingPathComponent("records.json")
+
+    private init() {
+        load()
+    }
+
+    // MARK: - Storage
+
+    private func load() {
+
+        guard FileManager.default.fileExists(
+            atPath: fileURL.path
+        ) else {
+            return
+        }
+
+        do {
+
+            let data = try Data(contentsOf: fileURL)
+
+            records = try JSONDecoder()
+                .decode([RaceRecord].self, from: data)
+                .sorted { $0.date > $1.date }
+
+        } catch {
+
+            canSave = false
+            storageError = error.localizedDescription
+        }
+    }
+
+    private func save() {
+
+        guard canSave else { return }
+
+        do {
+
+            try FileManager.default.createDirectory(
+                at: fileURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted]
+
+            let data = try encoder.encode(records)
+
+            try data.write(
+                to: fileURL,
+                options: .atomic
+            )
+
+            storageError = nil
+
+        } catch {
+
+            storageError = error.localizedDescription
+        }
+    }
+
+    // MARK: - Add Record
+
+    func add(_ record: RaceRecord) {
+
+        guard !records.contains(where: {
+            $0.id == record.id
+        }) else {
+            return
+        }
+
+        records.insert(record, at: 0)
+
+        save()
+    }
+
+    // MARK: - Statistics
+
+    var totalRaces: Int {
+        records.count
+    }
+
+    var totalDistance: Double {
+        records.reduce(0) { $0 + $1.distance }
+    }
+
+    var totalDuration: TimeInterval {
+        records.reduce(0) { $0 + $1.duration }
+    }
+
+    var totalOvertakes: Int {
+        records.reduce(0) { $0 + $1.overtakes }
+    }
+
+    var totalCollisions: Int {
+        records.reduce(0) { $0 + $1.collisions }
+    }
+
+    var totalCredits: Int {
+        records.reduce(0) { $0 + $1.credits }
+    }
+
+    var highestLevel: Int {
+        records.map(\.level).max() ?? 0
+    }
+
+    var topSpeed: Double {
+        records.map(\.topSpeed).max() ?? 0
+    }
+
+    var favoriteHypercarID: String? {
+
+        Dictionary(
+            grouping: records,
+            by: \.hypercarID
+        )
+        .sorted {
+
+            if $0.value.count == $1.value.count {
+                return $0.key < $1.key
+            }
+
+            return $0.value.count > $1.value.count
+        }
+        .first?.key
+    }
+
+    // MARK: - Filtering
+
+    func records(for modeID: String) -> [RaceRecord] {
+
+        records.filter {
+            $0.modeID == modeID
+        }
+    }
+
+    func races(with hypercarID: String) -> Int {
+
+        records.filter {
+            $0.hypercarID == hypercarID
+        }.count
+    }
+
+    // MARK: - Personal Best
+
+    func bestRecord(for modeID: String) -> RaceRecord? {
+
+        let results = records(for: modeID)
+
+        switch modeID {
+
+        case "sprint":
+
+            return results
+                .filter { $0.completed }
+                .min { $0.duration < $1.duration }
+
+        case "time_attack":
+
+            return results
+                .filter { $0.completed }
+                .max { $0.distance < $1.distance }
+
+        case "survival":
+
+            return results.max {
+                $0.duration < $1.duration
+            }
+
+        case "traffic_rush":
+
+            return results.max {
+                $0.overtakes < $1.overtakes
+            }
+
+        default:
+
+            return results.max {
+                $0.distance < $1.distance
+            }
+        }
+    }
+}
