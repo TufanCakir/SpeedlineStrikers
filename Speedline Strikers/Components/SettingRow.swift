@@ -58,16 +58,8 @@ struct SettingRow: View {
                 pickerControl
             }
 
-            if !setting.isEnabled {
-
-                Text("COMING SOON")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
-            }
         }
         .padding(16)
-        .disabled(!setting.isEnabled)
-        .opacity(setting.isEnabled ? 1 : 0.45)
     }
 
     // MARK: - Toggle

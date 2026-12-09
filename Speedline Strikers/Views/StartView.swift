@@ -172,7 +172,7 @@ struct StartView: View {
 
         VStack(spacing: 14) {
 
-            Text("TAP TO START")
+            Text("PRESS TO START")
                 .font(
                     .system(
                         size: 15,
@@ -219,7 +219,7 @@ struct StartView: View {
         }
         .buttonStyle(.plain)
         .disabled(isStarting)
-        .accessibilityLabel("Tap to start")
+        .accessibilityLabel("Press to start")
         .accessibilityHint("Opens the main menu")
     }
 

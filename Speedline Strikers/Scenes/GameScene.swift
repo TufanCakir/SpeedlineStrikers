@@ -15,6 +15,8 @@ final class GameScene: SKScene {
 
     // MARK: - Race Records
 
+    var onRaceFinished: ((RaceRecord, Bool) -> Void)?
+
     private var raceID = UUID()
 
     private var raceTopSpeed: CGFloat = 0
@@ -90,9 +92,9 @@ final class GameScene: SKScene {
     func leaveRace() {
         guard gameState == .racing else { return }
         updateRaceClock()
-        gameState = .gameOver
         clockStartedAt = nil
         saveRaceRecord()
+        gameState = .gameOver
     }
 
     private let modeLabel = SKLabelNode(
@@ -419,11 +421,14 @@ final class GameScene: SKScene {
         isNewPersonalRecord =
             manager.bestRecord(for: raceMode.id)?.id
             == record.id
+        if gameState == .gameOver {
+            onRaceFinished?(record, isNewPersonalRecord)
+        }
     }
 
     // MARK: - Start / Restart
 
-    private func startRace() {
+    func startRace() {
         raceID = UUID()
 
         raceTopSpeed = 0
@@ -648,10 +653,7 @@ final class GameScene: SKScene {
     ) {
         touchStart = nil
 
-        if gameState == .gameOver {
-            startRace()
-            return
-        }
+        guard gameState == .racing else { return }
 
         touchStart = touches.first?.location(in: self)
     }
@@ -1519,137 +1521,6 @@ final class GameScene: SKScene {
         playerCar.alpha = 1
 
         overlayLayer.removeAllChildren()
-        showPersonalRecord()
-
-        // Background
-
-        let background = SKSpriteNode(
-            color: UIColor(white: 0, alpha: 0.88),
-            size: size
-        )
-
-        background.zPosition = 0
-
-        overlayLayer.addChild(background)
-
-        // Title
-
-        let title = SKLabelNode(
-            fontNamed: "HelveticaNeue-BoldItalic"
-        )
-
-        title.text =
-            raceCompleted
-            ? "RACE COMPLETE"
-            : "RACE OVER"
-        title.fontSize = 38
-        title.fontColor = .white
-        title.position.y = 90
-        title.zPosition = 1
-
-        overlayLayer.addChild(title)
-
-        // Level and Distance
-
-        let result = SKLabelNode(
-            fontNamed: "HelveticaNeue-Bold"
-        )
-
-        result.text = "LEVEL \(level) / \(Int(distance)) M"
-        result.fontSize = 17
-        result.fontColor = royalBlue
-        result.position.y = 25
-        result.zPosition = 1
-
-        overlayLayer.addChild(result)
-
-        // Overtakes
-
-        let overtakesResult = SKLabelNode(
-            fontNamed: "HelveticaNeue-Medium"
-        )
-
-        overtakesResult.text = "OVERTAKES: \(overtakes)"
-        overtakesResult.fontSize = 16
-        overtakesResult.fontColor = .white
-        overtakesResult.position.y = -10
-        overtakesResult.zPosition = 1
-
-        overlayLayer.addChild(overtakesResult)
-
-        // Credits
-
-        let creditsResult = SKLabelNode(
-            fontNamed: "HelveticaNeue-Bold"
-        )
-
-        creditsResult.text = "+\(raceCredits) CR"
-        creditsResult.fontSize = 28
-        creditsResult.fontColor = royalBlue
-        creditsResult.position.y = -50
-        creditsResult.zPosition = 1
-
-        overlayLayer.addChild(creditsResult)
-
-        // Restart
-
-        let restart = SKLabelNode(
-            fontNamed: "HelveticaNeue-Medium"
-        )
-
-        restart.text = "TAP TO RESTART"
-        restart.fontSize = 16
-        restart.fontColor = .white
-        restart.position.y = -110
-        restart.zPosition = 1
-
-        overlayLayer.addChild(restart)
-    }
-
-    private func showPersonalRecord() {
-
-        guard isNewPersonalRecord else {
-            return
-        }
-
-        let label = SKLabelNode(
-            fontNamed: "HelveticaNeue-BoldItalic"
-        )
-
-        label.text = "NEW PERSONAL RECORD"
-
-        label.fontSize = 18
-
-        label.fontColor = royalBlue
-
-        label.position = CGPoint(
-            x: 0,
-            y: 145
-        )
-
-        label.zPosition = 2
-
-        label.alpha = 0
-
-        overlayLayer.addChild(label)
-
-        label.run(
-            .sequence([
-                .fadeIn(withDuration: 0.3),
-                .repeatForever(
-                    .sequence([
-                        .fadeAlpha(
-                            to: 0.5,
-                            duration: 0.6
-                        ),
-                        .fadeAlpha(
-                            to: 1,
-                            duration: 0.6
-                        ),
-                    ])
-                ),
-            ])
-        )
     }
 
     // MARK: - Hypercar Generator

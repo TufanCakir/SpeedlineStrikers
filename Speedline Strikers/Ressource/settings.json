@@ -8,16 +8,14 @@
                 "title": "Music",
                 "icon": "settings_music",
                 "type": "toggle",
-                "defaultValue": "true",
-                "enabled": false
+                "defaultValue": "true"
             },
             {
                 "id": "musicVolume",
                 "title": "Music Volume",
                 "icon": "settings_sound",
                 "type": "slider",
-                "defaultValue": "0.7",
-                "enabled": false
+                "defaultValue": "0.7"
             },
             {
                 "id": "soundEnabled",

@@ -11,6 +11,10 @@ struct SettingsSection: View {
 
     let category: SettingCategory
 
+    private var visibleItems: [SettingDefinition] {
+        category.items.filter(\.isEnabled)
+    }
+
     var body: some View {
 
         VStack(alignment: .leading, spacing: 10) {
@@ -28,11 +32,11 @@ struct SettingsSection: View {
 
             VStack(spacing: 0) {
 
-                ForEach(category.items) { setting in
+                ForEach(visibleItems) { setting in
 
                     SettingRow(setting: setting)
 
-                    if setting.id != category.items.last?.id {
+                    if setting.id != visibleItems.last?.id {
 
                         Divider()
                             .overlay(.white.opacity(0.05))

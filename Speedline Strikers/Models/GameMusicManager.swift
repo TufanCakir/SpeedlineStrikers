@@ -29,14 +29,15 @@ struct MusicTrack: Decodable, Identifiable, Sendable {
 @Observable
 final class GameMusicManager {
     static let shared = GameMusicManager()
-    @ObservationIgnored private let engine = AVAudioEngine()
-    @ObservationIgnored private let player = AVAudioPlayerNode()
-    @ObservationIgnored private var buffers: [String: AVAudioPCMBuffer] = [:]
+
+    @ObservationIgnored private let audio = AudioSessionController()
+    private var buffers: [String: [Float]] = [:]
     @ObservationIgnored private var generationTask: Task<Void, Never>?
-    @ObservationIgnored private let audioFormat = AVAudioFormat(
-        standardFormatWithSampleRate: 44_100,
-        channels: 1
-    )!
+    @ObservationIgnored private var renderTask: Task<[Float], Error>?
+    @ObservationIgnored private var audioTask: Task<Void, Never>?
+    private var revision: UInt64 = 0
+    private var wantsPlayback = false
+    private var enabled = true
 
     let sampleRate: Double = 44_100
     private(set) var tracks: [MusicTrack] = []
@@ -44,7 +45,6 @@ final class GameMusicManager {
     private(set) var isPlaying = false
     private(set) var isGenerating = false
     private(set) var errorMessage: String?
-    private var enabled = true
     var volume: Double = 0.7 { didSet { updateVolume() } }
     var isMuted = false { didSet { updateVolume() } }
 
@@ -70,88 +70,108 @@ final class GameMusicManager {
         } catch {
             errorMessage = "Unable to load music: \(error.localizedDescription)"
         }
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: audioFormat)
-        engine.prepare()
-        updateVolume()
+    }
+
+    // Audio commands execute in request order, including across asynchronous activation.
+    private func enqueue(_ operation: @escaping @MainActor () async -> Void) {
+        let previous = audioTask
+        audioTask = Task {
+            await previous?.value
+            await operation()
+        }
     }
 
     func select(_ id: String) {
         guard tracks.contains(where: { $0.id == id }), selectedID != id else {
             return
         }
-        let shouldPlay = isPlaying || isGenerating
+        let resume = wantsPlayback
         stop()
         selectedID = id
-        if enabled && shouldPlay { play() }
+        if enabled && resume { play() }
     }
 
     func prepare() {
         guard !isReady, !isGenerating, let track = currentTrack else { return }
         isGenerating = true
         errorMessage = nil
+        let request = revision
         let rate = sampleRate
+        let worker = Task.detached(priority: .userInitiated) {
+            try Self.render(track, sampleRate: rate)
+        }
+        renderTask = worker
         generationTask = Task {
-            let samples = await Task.detached(priority: .userInitiated) {
-                Self.render(track, sampleRate: rate)
-            }.value
-            guard !Task.isCancelled, selectedID == track.id else { return }
-            guard
-                let buffer = AVAudioPCMBuffer(
-                    pcmFormat: audioFormat,
-                    frameCapacity: AVAudioFrameCount(samples.count)
-                ),
-                let channel = buffer.floatChannelData?[0]
-            else {
+            do {
+                let samples = try await worker.value
+                guard !Task.isCancelled, request == revision,
+                    selectedID == track.id
+                else { return }
+                buffers[track.id] = samples
                 isGenerating = false
-                errorMessage = "Unable to generate music."
-                return
-            }
-            buffer.frameLength = AVAudioFrameCount(samples.count)
-            samples.withUnsafeBufferPointer { source in
-                if let base = source.baseAddress {
-                    channel.update(from: base, count: samples.count)
+                renderTask = nil
+                generationTask = nil
+                if enabled && wantsPlayback { start(samples, request: request) }
+            } catch {
+                guard request == revision else { return }
+                isGenerating = false
+                renderTask = nil
+                generationTask = nil
+                if !(error is CancellationError) {
+                    errorMessage = error.localizedDescription
                 }
             }
-            buffers[track.id] = buffer
-            isGenerating = false
-            if enabled { start(buffer) }
         }
     }
 
     func play() {
-        guard enabled, !isPlaying else { return }
-        if let buffer = buffers[selectedID] { start(buffer) } else { prepare() }
+        guard enabled, !wantsPlayback else { return }
+        wantsPlayback = true
+        errorMessage = nil
+        if let samples = buffers[selectedID] {
+            start(samples, request: revision)
+        } else {
+            prepare()
+        }
     }
 
-    private func start(_ buffer: AVAudioPCMBuffer) {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, mode: .default)
-            try session.setActive(true)
-            if !engine.isRunning { try engine.start() }
-            player.stop()
-            player.scheduleBuffer(buffer, at: nil, options: .loops)
-            updateVolume()
-            player.play()
-            isPlaying = true
-        } catch {
-            isPlaying = false
-            errorMessage = error.localizedDescription
+    private func start(_ samples: [Float], request: UInt64) {
+        enqueue { [weak self] in
+            guard let self, self.revision == request, self.wantsPlayback,
+                self.enabled
+            else { return }
+            do {
+                try await self.audio.start(
+                    samples: samples,
+                    sampleRate: self.sampleRate,
+                    volume: self.effectiveVolume
+                )
+                guard self.revision == request, self.wantsPlayback, self.enabled
+                else { return }
+                self.isPlaying = true
+            } catch {
+                guard self.revision == request else { return }
+                self.isPlaying = false
+                self.wantsPlayback = false
+                self.errorMessage = error.localizedDescription
+            }
         }
     }
 
     func stop() {
+        revision &+= 1
+        wantsPlayback = false
+        renderTask?.cancel()
         generationTask?.cancel()
+        renderTask = nil
         generationTask = nil
         isGenerating = false
-        player.stop()
-        engine.pause()
         isPlaying = false
+        enqueue { [audio] in await audio.stop() }
     }
 
     func togglePlayback() {
-        if isPlaying || isGenerating { stop() } else { play() }
+        if wantsPlayback || isGenerating { stop() } else { play() }
     }
     func restart() {
         stop()
@@ -159,8 +179,12 @@ final class GameMusicManager {
     }
     func setVolume(_ value: Double) { volume = min(max(value, 0), 1) }
     func toggleMute() { isMuted.toggle() }
+    private var effectiveVolume: Float {
+        isMuted ? 0 : Float(min(max(volume, 0), 1))
+    }
     private func updateVolume() {
-        player.volume = isMuted ? 0 : Float(min(max(volume, 0), 1))
+        let value = effectiveVolume
+        enqueue { [audio] in await audio.setVolume(value) }
     }
 
     func configure(enabled: Bool, volume: Double) {
@@ -177,7 +201,7 @@ final class GameMusicManager {
     nonisolated private static func render(
         _ track: MusicTrack,
         sampleRate: Double
-    ) -> [Float] {
+    ) throws -> [Float] {
         let beat = 60 / track.bpm
         let step = beat / 2
         let duration = beat * Double(track.beatCount)
@@ -187,6 +211,7 @@ final class GameMusicManager {
         var noiseState: UInt64 = 1_234_567
         var result = [Float](repeating: 0, count: count)
         for frame in 0..<count {
+            if frame % 4096 == 0 { try Task.checkCancellation() }
             let time = Double(frame) / sampleRate
             let bi = Int(time / beat)
             let si = Int(time / step)
