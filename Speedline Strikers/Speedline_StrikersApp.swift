@@ -9,11 +9,30 @@ import SwiftUI
 
 @main
 struct Speedline_StrikersApp: App {
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .tint(Color.appBlue)
-                .preferredColorScheme(.dark)
+            Group {
+                if let error = GameDatabase.shared.loadError {
+                    ContentUnavailableView(
+                        "Game Data Unavailable",
+                        systemImage: "exclamationmark.triangle",
+                        description: Text(
+                            "Please check for an update or contact support."
+                        )
+                    )
+                    .onAppear {
+                        #if DEBUG
+                            print(error)
+                        #endif
+                    }
+                } else {
+                    ContentView()
+                }
+            }
+            .background(Color.black.ignoresSafeArea())
+            .tint(Color.appBlue)
+            .preferredColorScheme(.dark)
         }
     }
 }

@@ -11,7 +11,15 @@ final class GameDatabase: Sendable {
 
     // MARK: - Singleton
 
-    static let shared = GameDatabase()
+    static let shared: GameDatabase = {
+        do {
+            return try GameDatabase()
+        } catch {
+            return GameDatabase(loadError: error.localizedDescription)
+        }
+    }()
+
+    let loadError: String?
 
     // MARK: - Resources
 
@@ -52,76 +60,82 @@ final class GameDatabase: Sendable {
 
     // MARK: - Initialization
 
-    private init() {
-
+    private init() throws {
+        loadError = nil
         let startTime = ProcessInfo.processInfo.systemUptime
 
-        do {
+        // Load resources
 
-            // Load resources
+        hypercars = try Self.load(.hypercars)
+        abilities = try Self.load(.abilities)
+        modes = try Self.load(.modes)
+        icons = try Self.load(.icons)
+        settings = try Self.load(.settings)
 
-            hypercars = try Self.load(.hypercars)
-            abilities = try Self.load(.abilities)
-            modes = try Self.load(.modes)
-            icons = try Self.load(.icons)
-            settings = try Self.load(.settings)
+        studioPresets = try Self.load(.studioPresets)
+        studioBackgrounds = try Self.load(.studioBackgrounds)
 
-            studioPresets = try Self.load(.studioPresets)
-            studioBackgrounds = try Self.load(.studioBackgrounds)
+        // Create lookup tables
 
-            // Create lookup tables
+        hypercarIndex = try Self.createIndex(
+            hypercars,
+            resource: .hypercars
+        )
 
-            hypercarIndex = try Self.createIndex(
-                hypercars,
-                resource: .hypercars
-            )
+        abilityIndex = try Self.createIndex(
+            abilities,
+            resource: .abilities
+        )
 
-            abilityIndex = try Self.createIndex(
-                abilities,
-                resource: .abilities
-            )
+        modeIndex = try Self.createIndex(
+            modes,
+            resource: .modes
+        )
 
-            modeIndex = try Self.createIndex(
-                modes,
-                resource: .modes
-            )
+        iconIndex = try Self.createIndex(
+            icons,
+            resource: .icons
+        )
 
-            iconIndex = try Self.createIndex(
-                icons,
-                resource: .icons
-            )
+        studioPresetIndex = try Self.createIndex(
+            studioPresets,
+            resource: .studioPresets
+        )
 
-            studioPresetIndex = try Self.createIndex(
-                studioPresets,
-                resource: .studioPresets
-            )
+        studioBackgroundIndex = try Self.createIndex(
+            studioBackgrounds,
+            resource: .studioBackgrounds
+        )
 
-            studioBackgroundIndex = try Self.createIndex(
-                studioBackgrounds,
-                resource: .studioBackgrounds
-            )
+        // Validate relationships
 
-            // Validate relationships
+        try validateRelationships()
 
-            try validateRelationships()
+        // Print database information
 
-            // Print database information
+        let loadingTime =
+            ProcessInfo.processInfo.systemUptime - startTime
 
-            let loadingTime =
-                ProcessInfo.processInfo.systemUptime - startTime
+        printSummary(loadingTime: loadingTime)
 
-            printSummary(loadingTime: loadingTime)
+    }
 
-        } catch {
-
-            fatalError(
-                """
-                [GameDatabase] Initialization failed.
-
-                \(error.localizedDescription)
-                """
-            )
-        }
+    // The app displays an error before creating any views that require game data.
+    private init(loadError: String) {
+        self.loadError = loadError
+        hypercars = []
+        abilities = []
+        modes = []
+        icons = []
+        settings = []
+        studioPresets = []
+        studioBackgrounds = []
+        hypercarIndex = [:]
+        abilityIndex = [:]
+        modeIndex = [:]
+        iconIndex = [:]
+        studioPresetIndex = [:]
+        studioBackgroundIndex = [:]
     }
 
     // MARK: - Resource Loading

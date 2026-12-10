@@ -457,7 +457,7 @@ struct RaceView: View {
             height: 852
         )
 
-        scene.scaleMode = .aspectFill
+        scene.scaleMode = .resizeFill
         scene.anchorPoint = CGPoint(x: 0.5, y: 0.5)
 
         _scene = State(initialValue: scene)
