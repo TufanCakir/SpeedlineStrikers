@@ -47,7 +47,7 @@ struct SettingsView: View {
 
     var body: some View {
 
-        VStack(spacing: 20) {
+        VStack(spacing: 12) {
 
             GameHeader(
                 title: "SETTINGS",
@@ -57,7 +57,7 @@ struct SettingsView: View {
 
             ScrollView {
 
-                VStack(spacing: 24) {
+                VStack(spacing: 14) {
 
                     ForEach(settings.categories) { category in
 
@@ -76,7 +76,7 @@ struct SettingsView: View {
 
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .foregroundStyle(Color.appWhite)
         .frame(
             maxWidth: .infinity,
@@ -131,7 +131,7 @@ struct SettingsView: View {
 
             sectionTitle("ABOUT")
 
-            VStack(spacing: 20) {
+            VStack(spacing: 12) {
 
                 brandSection
 
@@ -184,7 +184,7 @@ struct SettingsView: View {
                     value: "Swift"
                 )
             }
-            .padding(20)
+            .padding(12)
             .background {
 
                 RoundedRectangle(cornerRadius: 12)
@@ -209,7 +209,7 @@ struct SettingsView: View {
 
             BrandLogoShape()
                 .fill(brandGradient)
-                .frame(width: 100, height: 100)
+                .frame(width: 48, height: 48)
                 .accessibilityHidden(true)
 
             VStack(spacing: 2) {
@@ -222,7 +222,7 @@ struct SettingsView: View {
             }
             .font(
                 .system(
-                    size: 26,
+                    size: 19,
                     weight: .black
                 )
             )
@@ -300,7 +300,7 @@ struct SettingsView: View {
                         .font(.caption.bold())
                 }
                 .foregroundStyle(.red)
-                .padding(18)
+                .padding(12)
                 .frame(maxWidth: .infinity)
                 .background(
 

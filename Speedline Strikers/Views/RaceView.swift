@@ -13,8 +13,6 @@ struct RaceView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     let onExit: () -> Void
-    let onRestart: () -> Bool
-    @State private var insufficientEnergy = false
 
     @State private var scene: GameScene
     @State private var result: RaceRecord?
@@ -93,23 +91,10 @@ struct RaceView: View {
                 )
 
                 Button("RACE AGAIN") {
-                    guard onRestart() else {
-                        insufficientEnergy = true
-                        return
-                    }
-                    insufficientEnergy = false
                     result = nil
                     scene.startRace()
                 }
                 .buttonStyle(.borderedProminent)
-
-                if insufficientEnergy {
-                    Text(
-                        "Not enough energy. Return to the menu to see the recharge time."
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
 
                 Button(
                     scene.eventID == nil ? "MODE MENU" : "EVENT SETUP",
@@ -138,12 +123,10 @@ struct RaceView: View {
         mode: RaceMode,
         eventID: String? = nil,
         carID: String? = nil,
-        onRestart: @escaping () -> Bool,
         onExit: @escaping () -> Void
     ) {
 
         self.onExit = onExit
-        self.onRestart = onRestart
 
         let scene = GameScene()
 

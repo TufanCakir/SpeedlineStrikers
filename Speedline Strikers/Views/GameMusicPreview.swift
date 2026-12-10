@@ -73,7 +73,7 @@ struct GameMusicPreview: View {
 
             ScrollView {
 
-                VStack(spacing: 24) {
+                VStack(spacing: 14) {
 
                     Picker(
                         "Soundtrack",
@@ -105,7 +105,7 @@ struct GameMusicPreview: View {
 
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .foregroundStyle(Color.appWhite)
         .frame(
             maxWidth: .infinity,
@@ -152,7 +152,7 @@ struct GameMusicPreview: View {
 
             statistics
         }
-        .padding(24)
+        .padding(16)
         .frame(maxWidth: .infinity)
         .background {
 

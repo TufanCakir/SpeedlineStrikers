@@ -50,7 +50,7 @@ struct ShopView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 14) {
                     GameHeader(title: "GARAGE", onBack: onBack)
                     vehicleView
                     navigationView

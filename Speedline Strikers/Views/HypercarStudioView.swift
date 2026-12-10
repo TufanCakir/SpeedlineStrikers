@@ -149,7 +149,7 @@ struct HypercarStudioView: View {
 
             ScrollView {
 
-                VStack(spacing: 24) {
+                VStack(spacing: 14) {
 
                     previewView
 
@@ -171,7 +171,7 @@ struct HypercarStudioView: View {
 
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity
@@ -235,7 +235,7 @@ struct HypercarStudioView: View {
                     .italic()
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, 8)
             .background(
                 Color.appBlue.opacity(0.20),
                 in: RoundedRectangle(cornerRadius: 12)
@@ -276,7 +276,7 @@ struct HypercarStudioView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 8)
                 .background(
                     Color.white.opacity(0.06),
                     in: RoundedRectangle(cornerRadius: 12)
@@ -610,7 +610,7 @@ struct HypercarStudioView: View {
                                     .foregroundStyle(car.color)
                             }
                             .frame(width: 108)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, 8)
                             .background {
 
                                 selectionBackground(

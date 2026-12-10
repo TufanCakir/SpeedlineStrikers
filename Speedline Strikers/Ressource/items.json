@@ -7,5 +7,32 @@
         "color": "#0047FF",
         "icon": "item_striker_core",
         "category": "material"
+    },
+    {
+        "id": "night_token",
+        "name": "Night Token",
+        "description": "A token collected in Midnight Rush.",
+        "rarity": "RARE",
+        "color": "#0051FF",
+        "icon": "mode_traffic_rush",
+        "category": "material"
+    },
+    {
+        "id": "frost_shard",
+        "name": "Frost Shard",
+        "description": "A shard collected in Frozen Velocity.",
+        "rarity": "RARE",
+        "color": "#0051FF",
+        "icon": "mode_time_attack",
+        "category": "material"
+    },
+    {
+        "id": "void_fragment",
+        "name": "Void Fragment",
+        "description": "A fragment collected in Void Strike.",
+        "rarity": "RARE",
+        "color": "#0051FF",
+        "icon": "mode_survival",
+        "category": "material"
     }
 ]

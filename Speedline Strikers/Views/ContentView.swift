@@ -27,7 +27,6 @@ struct ContentView: View {
     @State private var selectedMode = RaceMode.standard
     @State private var selectedEvent: GameEvent?
     @State private var eventCarID: String?
-    @State private var insufficientEnergy = false
 
     @ObservedObject private var settings = GameSettings.shared
     private let music = GameMusicManager.shared
@@ -59,10 +58,6 @@ struct ContentView: View {
                 ModeView(onBack: { navigate(to: .menu) }) { mode in
 
                     guard screen == .modes else { return }
-                    guard EventEnergyManager.shared.consume() else {
-                        insufficientEnergy = true
-                        return
-                    }
                     selectedMode = mode
                     selectedEvent = nil
                     eventCarID = nil
@@ -74,8 +69,7 @@ struct ContentView: View {
                 RaceView(
                     mode: selectedMode,
                     eventID: selectedEvent?.id,
-                    carID: eventCarID,
-                    onRestart: { EventEnergyManager.shared.consume() }
+                    carID: eventCarID
                 ) {
                     navigate(to: selectedEvent == nil ? .modes : .eventSetup)
                 }
@@ -113,10 +107,6 @@ struct ContentView: View {
                         onBack: { navigate(to: .events) }
                     ) { mode, carID in
                         guard screen == .eventSetup else { return }
-                        guard EventEnergyManager.shared.consume() else {
-                            insufficientEnergy = true
-                            return
-                        }
                         selectedMode = mode
                         eventCarID = carID
                         navigate(to: .race)
@@ -129,11 +119,6 @@ struct ContentView: View {
                     navigate(to: .menu)
                 }
             }
-        }
-        .alert("Not enough energy", isPresented: $insufficientEnergy) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Wait for energy to recharge before starting another race.")
         }
         .onAppear { _ = events }
         .preferredColorScheme(.dark)

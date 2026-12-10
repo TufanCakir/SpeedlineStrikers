@@ -102,7 +102,7 @@ struct BrandStudioView: View {
 
             ScrollView {
 
-                VStack(spacing: 24) {
+                VStack(spacing: 14) {
 
                     previewSection
 
@@ -123,7 +123,7 @@ struct BrandStudioView: View {
 
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity

@@ -38,5 +38,111 @@
             "sprint",
             "traffic_rush"
         ]
+    },
+    {
+        "id": "midnight_rush",
+        "name": "Midnight Rush",
+        "subtitle": "Own the Night",
+        "description": "Collect Night Tokens on the midnight highway.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#0051FF",
+        "icon": "mode_traffic_rush",
+        "itemID": "night_token",
+        "trackIDs": [
+            "midnight",
+            "monochrome"
+        ],
+        "spawnInterval": 4,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Night Tokens",
+                "itemID": "night_token",
+                "target": 20,
+                "rewardCredits": 150
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Night Tokens",
+                "itemID": "night_token",
+                "target": 100,
+                "rewardCredits": 600
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "frozen_velocity",
+        "name": "Frozen Velocity",
+        "subtitle": "Race Through the Ice",
+        "description": "Collect Frost Shards on the frozen expressway.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#0051FF",
+        "icon": "mode_time_attack",
+        "itemID": "frost_shard",
+        "trackIDs": [
+            "frost"
+        ],
+        "spawnInterval": 4,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Frost Shards",
+                "itemID": "frost_shard",
+                "target": 20,
+                "rewardCredits": 150
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Frost Shards",
+                "itemID": "frost_shard",
+                "target": 100,
+                "rewardCredits": 600
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "void_strike",
+        "name": "Void Strike",
+        "subtitle": "Beyond the Limit",
+        "description": "Collect Void Fragments in the void dimension.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#0051FF",
+        "icon": "mode_survival",
+        "itemID": "void_fragment",
+        "trackIDs": [
+            "void"
+        ],
+        "spawnInterval": 4,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Void Fragments",
+                "itemID": "void_fragment",
+                "target": 20,
+                "rewardCredits": 150
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Void Fragments",
+                "itemID": "void_fragment",
+                "target": 100,
+                "rewardCredits": 600
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
     }
 ]

@@ -145,7 +145,7 @@ struct WorkshopView: View {
                         .foregroundStyle(Color.appBlue)
                 }
             }
-            .padding(24)
+            .padding(16)
         }
         .background(.black)
         .foregroundStyle(.white)

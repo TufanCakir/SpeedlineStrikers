@@ -91,7 +91,7 @@ struct RecordModesView: View {
             RoundedRectangle(cornerRadius: 2)
                 .fill(color)
                 .frame(width: 3)
-                .padding(.vertical, 14)
+                .padding(.vertical, 8)
         }
     }
 

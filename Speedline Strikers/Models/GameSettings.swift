@@ -108,7 +108,7 @@ final class GameSettings: ObservableObject {
         try RecordManager.shared.deleteAllRecords()
         InventoryManager.shared.reset()
         EventManager.shared.resetRewards()
-        EventEnergyManager.shared.reset()
+        defaults.removeObject(forKey: "event.energy")
         defaults.removeObject(forKey: "hypercarEvolutionProgress")
         for key in [
             GameStorageKey.credits, GameStorageKey.ownedCars,

@@ -15,7 +15,6 @@ struct EventRaceSetupView: View {
     @AppStorage(GameStorageKey.ownedCars) private var ownedCars = "striker"
     @AppStorage(GameStorageKey.selectedCar) private var equippedCar = "striker"
     @State private var selectedCarID = ""
-    private let energy = EventEnergyManager.shared
 
     private var cars: [Hypercar] {
         let ids = Set(ownedCars.split(separator: ",").map(String.init)).union([
@@ -32,10 +31,10 @@ struct EventRaceSetupView: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 12) {
             GameHeader(title: event.name, onBack: onBack)
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 12) {
                     Text("EVENT RACE").font(.title.bold().italic())
                     Text(event.description).foregroundStyle(.secondary)
                     if let item = EventManager.shared.item(id: event.itemID) {
@@ -69,24 +68,25 @@ struct EventRaceSetupView: View {
                         )
                     }
 
-                    EventEnergyStatus(
-                        energy: energy,
-                        selectionValid: eventMode != nil
-                            && cars.contains(where: { $0.id == selectedCarID })
-                    ) {
+                    Button("START EVENT RACE") {
                         if let mode = eventMode,
                             cars.contains(where: { $0.id == selectedCarID })
                         {
                             onStart(mode, selectedCarID)
                         }
                     }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(
+                        eventMode == nil
+                            || !cars.contains(where: { $0.id == selectedCarID })
+                    )
                 }
                 .frame(maxWidth: 520, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .foregroundStyle(.white)
         .background(Color.black.ignoresSafeArea())
         .onAppear {

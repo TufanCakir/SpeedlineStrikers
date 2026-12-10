@@ -108,7 +108,7 @@ struct RecordOverviewView: View {
             if let record = manager.bestRecord(for: "endless") {
 
                 Text(record.formattedDistance)
-                    .font(.system(size: 36, weight: .black))
+                    .font(.title2.weight(.black))
                     .italic()
                     .foregroundStyle(
                         LinearGradient(
@@ -144,7 +144,7 @@ struct RecordOverviewView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(12)
         .background(
             Color.appBlue.opacity(0.12),
             in: RoundedRectangle(cornerRadius: 14)

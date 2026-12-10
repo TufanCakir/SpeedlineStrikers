@@ -26,7 +26,7 @@ struct RecordsView: View {
 
     var body: some View {
 
-        VStack(spacing: 20) {
+        VStack(spacing: 12) {
 
             GameHeader(
                 title: "RECORDS",
@@ -67,7 +67,7 @@ struct RecordsView: View {
 
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .foregroundStyle(.white)
         .background(.black)
         .preferredColorScheme(.dark)
@@ -80,10 +80,10 @@ struct RecordsView: View {
         VStack(spacing: 8) {
 
             GameIconView(id: "records")
-                .frame(width: 56, height: 56)
+                .frame(width: 28, height: 28)
 
             Text("DRIVER RECORDS")
-                .font(.system(size: 30, weight: .black))
+                .font(.headline.weight(.black))
                 .italic()
                 .foregroundStyle(
                     LinearGradient(
@@ -119,7 +119,7 @@ struct RecordsView: View {
                     Text(tab.rawValue.uppercased())
                         .font(.caption.bold())
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .frame(minHeight: 44)
                         .background(
                             selectedTab == tab
                                 ? Color.appBlue.opacity(0.35)

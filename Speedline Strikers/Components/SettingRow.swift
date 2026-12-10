@@ -16,7 +16,7 @@ struct SettingRow: View {
 
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
 
             HStack(spacing: 12) {
 
@@ -59,7 +59,7 @@ struct SettingRow: View {
             }
 
         }
-        .padding(16)
+        .padding(10)
     }
 
     // MARK: - Toggle
@@ -152,7 +152,7 @@ struct SettingRow: View {
             Text(option.title)
                 .font(.caption.bold())
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .frame(minHeight: 44)
                 .foregroundStyle(
                     selected ? .white : .secondary
                 )
