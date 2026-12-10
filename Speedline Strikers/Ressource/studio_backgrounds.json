@@ -324,6 +324,291 @@
         ]
     },
     {
+        "id": "pure_cyan",
+        "name": "Pure Cyan",
+        "type": "solid",
+        "colors": [
+            "#06B6D4"
+        ]
+    },
+    {
+        "id": "pure_emerald",
+        "name": "Pure Emerald",
+        "type": "solid",
+        "colors": [
+            "#10B981"
+        ]
+    },
+    {
+        "id": "pure_orange",
+        "name": "Pure Orange",
+        "type": "solid",
+        "colors": [
+            "#F97316"
+        ]
+    },
+    {
+        "id": "pure_pink",
+        "name": "Pure Pink",
+        "type": "solid",
+        "colors": [
+            "#EC4899"
+        ]
+    },
+    {
+        "id": "carbon",
+        "name": "Carbon",
+        "type": "solid",
+        "colors": [
+            "#101114"
+        ]
+    },
+    {
+        "id": "electric_storm",
+        "name": "Electric Storm",
+        "type": "gradient",
+        "colors": [
+            "#030712",
+            "#1D4ED8",
+            "#67E8F9"
+        ]
+    },
+    {
+        "id": "neon_pulse",
+        "name": "Neon Pulse",
+        "type": "gradient",
+        "colors": [
+            "#090014",
+            "#A21CAF",
+            "#FF00AA"
+        ]
+    },
+    {
+        "id": "emerald_dream",
+        "name": "Emerald Dream",
+        "type": "gradient",
+        "colors": [
+            "#022C22",
+            "#059669",
+            "#6EE7B7"
+        ]
+    },
+    {
+        "id": "desert_mirage",
+        "name": "Desert Mirage",
+        "type": "gradient",
+        "colors": [
+            "#431407",
+            "#D97706",
+            "#FDE68A"
+        ]
+    },
+    {
+        "id": "lunar_eclipse",
+        "name": "Lunar Eclipse",
+        "type": "gradient",
+        "colors": [
+            "#020617",
+            "#312E81",
+            "#C7D2FE"
+        ]
+    },
+    {
+        "id": "blood_moon",
+        "name": "Blood Moon",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#7F1D1D",
+            "#FF003C"
+        ]
+    },
+    {
+        "id": "sakura_bloom",
+        "name": "Sakura Bloom",
+        "type": "gradient",
+        "colors": [
+            "#831843",
+            "#F472B6",
+            "#FCE7F3"
+        ]
+    },
+    {
+        "id": "deep_ocean",
+        "name": "Deep Ocean",
+        "type": "gradient",
+        "colors": [
+            "#020617",
+            "#164E63",
+            "#0891B2"
+        ]
+    },
+    {
+        "id": "copper_metal",
+        "name": "Copper Metal",
+        "type": "gradient",
+        "colors": [
+            "#292018",
+            "#B87333",
+            "#FED7AA"
+        ]
+    },
+    {
+        "id": "eternal_velocity",
+        "name": "Eternal Velocity",
+        "type": "gradient",
+        "colors": [
+            "#000000",
+            "#581C87",
+            "#FF00AA"
+        ]
+    },
+    {
+        "id": "golden_grid",
+        "name": "Golden Grid",
+        "type": "grid",
+        "colors": [
+            "#100C00",
+            "#EAB308"
+        ]
+    },
+    {
+        "id": "violet_grid",
+        "name": "Violet Grid",
+        "type": "grid",
+        "colors": [
+            "#10051F",
+            "#9333EA"
+        ]
+    },
+    {
+        "id": "cyber_grid",
+        "name": "Cyber Grid",
+        "type": "grid",
+        "colors": [
+            "#001015",
+            "#00D9CC"
+        ]
+    },
+    {
+        "id": "neon_grid",
+        "name": "Neon Grid",
+        "type": "grid",
+        "colors": [
+            "#120012",
+            "#FF00FF"
+        ]
+    },
+    {
+        "id": "carbon_grid",
+        "name": "Carbon Grid",
+        "type": "grid",
+        "colors": [
+            "#080808",
+            "#404040"
+        ]
+    },
+    {
+        "id": "solar_track",
+        "name": "Solar Circuit",
+        "type": "track",
+        "colors": [
+            "#1A1000",
+            "#30271A",
+            "#FFAA00"
+        ]
+    },
+    {
+        "id": "void_track",
+        "name": "Void Dimension",
+        "type": "track",
+        "colors": [
+            "#000000",
+            "#100D19",
+            "#A855FF"
+        ]
+    },
+    {
+        "id": "toxic_track",
+        "name": "Toxic Sector",
+        "type": "track",
+        "colors": [
+            "#031005",
+            "#14251A",
+            "#39FF14"
+        ]
+    },
+    {
+        "id": "abyssal_track",
+        "name": "Abyssal Passage",
+        "type": "track",
+        "colors": [
+            "#001015",
+            "#102D36",
+            "#00D9CC"
+        ]
+    },
+    {
+        "id": "inferno_track",
+        "name": "Inferno Boulevard",
+        "type": "track",
+        "colors": [
+            "#180500",
+            "#321A12",
+            "#FF5500"
+        ]
+    },
+    {
+        "id": "emerald_track",
+        "name": "Emerald Skyline",
+        "type": "track",
+        "colors": [
+            "#03120D",
+            "#142A22",
+            "#00E89D"
+        ]
+    },
+    {
+        "id": "sakura_track",
+        "name": "Sakura Express",
+        "type": "track",
+        "colors": [
+            "#180A14",
+            "#30202B",
+            "#FF69B4"
+        ]
+    },
+    {
+        "id": "genesis_track",
+        "name": "Neon Genesis",
+        "type": "track",
+        "colors": [
+            "#090014",
+            "#21102E",
+            "#FF00FF"
+        ]
+    },
+    {
+        "id": "matrix_track",
+        "name": "Digital Matrix",
+        "type": "track",
+        "colors": [
+            "#000C03",
+            "#102017",
+            "#00FF66"
+        ]
+    },
+    {
+        "id": "eternal_track",
+        "name": "Eternal Velocity",
+        "type": "track",
+        "colors": [
+            "#030008",
+            "#171020",
+            "#FF00AA"
+        ]
+    },
+    {
         "id": "transparent",
         "name": "Transparent",
         "type": "transparent",

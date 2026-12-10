@@ -13,34 +13,44 @@ struct SettingsView: View {
 
     @ObservedObject private var settings = GameSettings.shared
 
+    @State private var showAbout = false
     @State private var showResetConfirmation = false
     @State private var resetError: String?
 
     // MARK: - Appearance
 
     private var brandGradient: LinearGradient {
-
         LinearGradient(
             colors: Color.appGradientColors,
-            startPoint: .bottomLeading,
-            endPoint: .topTrailing
+            startPoint: .leading,
+            endPoint: .trailing
         )
     }
 
     // MARK: - App Information
 
     private var appVersion: String {
-
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
         ) as? String ?? "1.0"
     }
 
     private var buildNumber: String {
-
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleVersion"
         ) as? String ?? "1"
+    }
+
+    private var appInformation: [(String, String)] {
+        [
+            ("Developer", "Tufan Cakir"),
+            ("Version", appVersion),
+            ("Build", buildNumber),
+            ("Game Engine", "SpriteKit"),
+            ("Interface", "SwiftUI"),
+            ("Audio Engine", "AVFoundation"),
+            ("Language", "Swift"),
+        ]
     }
 
     // MARK: - Body
@@ -57,48 +67,30 @@ struct SettingsView: View {
 
             ScrollView {
 
-                VStack(spacing: 14) {
+                VStack(spacing: 16) {
 
                     ForEach(settings.categories) { category in
 
-                        SettingsSection(
-                            category: category
-                        )
+                        SettingsSection(category: category)
                     }
+
+                    sectionDivider
 
                     aboutSection
 
+                    sectionDivider
+
                     resetSection
                 }
-                .padding(.bottom, 8)
             }
             .scrollIndicators(.hidden)
 
             GameFooter()
         }
-        .padding(16)
         .foregroundStyle(Color.appWhite)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
-        .background {
-
-            Color.black
-                .ignoresSafeArea()
-        }
+        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .alert(
-            "Reset failed",
-            isPresented: Binding(
-                get: { resetError != nil },
-                set: { if !$0 { resetError = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) { resetError = nil }
-        } message: {
-            Text(resetError ?? "")
-        }
+        .tint(.appBlue)
         .alert(
             "Reset All Game Data?",
             isPresented: $showResetConfirmation
@@ -107,12 +99,7 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) {}
 
             Button("Reset", role: .destructive) {
-
-                do {
-                    try settings.resetAllData()
-                } catch {
-                    resetError = error.localizedDescription
-                }
+                resetGameData()
             }
 
         } message: {
@@ -121,126 +108,131 @@ struct SettingsView: View {
                 "This permanently deletes your credits, owned hypercars, selected car, race records and settings."
             )
         }
+        .alert(
+            "Reset failed",
+            isPresented: Binding(
+                get: { resetError != nil },
+                set: { if !$0 { resetError = nil } }
+            )
+        ) {
+
+            Button("OK", role: .cancel) {
+                resetError = nil
+            }
+
+        } message: {
+
+            Text(resetError ?? "")
+        }
     }
 
-    // MARK: - About
+    // MARK: - About Section
 
     private var aboutSection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
 
-            sectionTitle("ABOUT")
+            sectionTitle("INFORMATION")
 
-            VStack(spacing: 12) {
+            Button {
 
-                brandSection
+                showAbout.toggle()
 
-                Divider()
+            } label: {
 
-                informationRow(
-                    "Developer",
-                    value: "Tufan Cakir"
-                )
+                HStack(spacing: 12) {
 
-                Divider()
+                    BrandLogoShape()
+                        .fill(brandGradient)
+                        .frame(width: 36, height: 36)
+                        .accessibilityHidden(true)
 
-                informationRow(
-                    "Version",
-                    value: appVersion
-                )
+                    VStack(alignment: .leading, spacing: 4) {
 
-                Divider()
+                        Text("SPEEDLINE STRIKERS")
+                            .font(.headline.weight(.black))
+                            .italic()
+                            .foregroundStyle(Color.appWhite)
 
-                informationRow(
-                    "Build",
-                    value: buildNumber
-                )
+                        Text("Version \(appVersion)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
 
-                Divider()
+                    Spacer()
 
-                informationRow(
-                    "Game Engine",
-                    value: "SpriteKit"
-                )
-
-                Divider()
-
-                informationRow(
-                    "Interface",
-                    value: "SwiftUI"
-                )
-
-                Divider()
-
-                informationRow(
-                    "Audio Engine",
-                    value: "AVFoundation"
-                )
-
-                Divider()
-
-                informationRow(
-                    "Programming Language",
-                    value: "Swift"
-                )
+                    Image(systemName: "info.circle")
+                        .font(.title3)
+                        .foregroundStyle(Color.appBlue)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .padding(12)
-            .background {
+            .buttonStyle(.plain)
+            .accessibilityHint("Show application information")
+            .popover(isPresented: $showAbout) {
 
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.white.opacity(0.06))
-            }
-            .overlay {
-
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(
-                        .white.opacity(0.08),
-                        lineWidth: 1
-                    )
+                aboutDetails
+                    .presentationCompactAdaptation(.popover)
+                    .preferredColorScheme(.dark)
             }
         }
+    }
+
+    // MARK: - About Popover
+
+    private var aboutDetails: some View {
+
+        VStack(spacing: 16) {
+
+            brandSection
+
+            Divider()
+
+            VStack(spacing: 10) {
+
+                ForEach(appInformation.indices, id: \.self) { index in
+
+                    informationRow(
+                        appInformation[index].0,
+                        value: appInformation[index].1
+                    )
+                }
+            }
+
+            Divider()
+
+            Text("DESIGNED & DEVELOPED BY TUFAN CAKIR")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(20)
+        .frame(width: 280)
     }
 
     // MARK: - Brand
 
     private var brandSection: some View {
 
-        VStack(spacing: 16) {
+        VStack(spacing: 8) {
 
             BrandLogoShape()
                 .fill(brandGradient)
                 .frame(width: 48, height: 48)
                 .accessibilityHidden(true)
 
-            VStack(spacing: 2) {
-
-                Text("SPEEDLINE")
-                    .foregroundStyle(Color.appWhite)
-
-                Text("STRIKERS")
-                    .foregroundStyle(brandGradient)
-            }
-            .font(
-                .system(
-                    size: 19,
-                    weight: .black
-                )
-            )
-            .italic()
+            Text("SPEEDLINE STRIKERS")
+                .font(.system(size: 19, weight: .black))
+                .italic()
+                .foregroundStyle(brandGradient)
 
             Text("NATIVE ARCADE RACING")
                 .font(.caption2.bold())
-                .tracking(3)
+                .tracking(2)
                 .foregroundStyle(.secondary)
-
-            Text("DESIGNED & DEVELOPED BY TUFAN CAKIR")
-                .font(.system(size: 9, weight: .medium))
-                .tracking(1)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
     }
 
     // MARK: - Information Row
@@ -250,47 +242,50 @@ struct SettingsView: View {
         value: String
     ) -> some View {
 
-        HStack(spacing: 12) {
+        HStack {
 
             Text(title)
-                .foregroundStyle(Color.appWhite)
+                .foregroundStyle(.secondary)
 
             Spacer()
 
             Text(value)
-                .foregroundStyle(.secondary)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.appWhite)
                 .multilineTextAlignment(.trailing)
         }
-        .font(.subheadline)
+        .font(.caption)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Reset Section
 
     private var resetSection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
 
-            sectionTitle("RESET")
+            sectionTitle("GAME DATA")
 
-            Button {
+            Button(role: .destructive) {
 
                 showResetConfirmation = true
 
             } label: {
 
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
 
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 36)
 
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 4) {
 
                         Text("RESET ALL DATA")
-                            .font(.caption.bold())
-                            .tracking(1)
+                            .font(.subheadline.weight(.heavy))
+                            .italic()
 
                         Text("Delete progress and restore defaults")
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                     }
 
@@ -300,51 +295,60 @@ struct SettingsView: View {
                         .font(.caption.bold())
                 }
                 .foregroundStyle(.red)
-                .padding(12)
-                .frame(maxWidth: .infinity)
-                .background(
-
-                    .red.opacity(0.08),
-
-                    in: RoundedRectangle(
-                        cornerRadius: 12
-                    )
-                )
-                .overlay {
-
-                    RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(
-                            .red.opacity(0.15),
-                            lineWidth: 1
-                        )
-                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        }
+    }
 
-            Text(
-                "Credits, vehicles, records and settings will be deleted."
-            )
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+    // MARK: - Reset Action
+
+    private func resetGameData() {
+
+        do {
+            try settings.resetAllData()
+        } catch {
+            resetError = error.localizedDescription
         }
     }
 
     // MARK: - Section Title
 
-    private func sectionTitle(
-        _ title: String
-    ) -> some View {
+    private func sectionTitle(_ title: String) -> some View {
 
         Text(title)
-            .font(.caption.bold())
+            .font(.caption2.weight(.heavy))
             .tracking(3)
             .foregroundStyle(brandGradient)
+    }
+
+    // MARK: - Section Divider
+
+    private var sectionDivider: some View {
+
+        Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.appBlue,
+                        Color.white.opacity(0.15),
+                        Color.clear,
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .frame(height: 1)
     }
 }
 
 // MARK: - Preview
 
-#Preview {
+#Preview("Settings") {
 
-    SettingsView {}
+    SettingsView {
+        print("Back")
+    }
+    .preferredColorScheme(.dark)
 }

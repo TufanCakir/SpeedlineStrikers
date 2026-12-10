@@ -14,6 +14,8 @@ struct WorkshopVehiclePreview: View {
 
     var body: some View {
         SpriteView(scene: makeScene(), options: [.allowsTransparency])
+            // SpriteView retains its scene; replace it when the displayed car or level changes.
+            .id("\(car.id)-\(evolution.level)")
             .frame(height: 170)
             .accessibilityLabel(
                 "\(car.name), evolution level \(evolution.level)"

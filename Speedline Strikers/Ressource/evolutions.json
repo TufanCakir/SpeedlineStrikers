@@ -62,5 +62,95 @@
         ],
         "hitboxWidth": 38,
         "hitboxHeight": 68
+    },
+    {
+        "level": 6,
+        "name": "Overcharged",
+        "cost": 450,
+        "scale": 1.325,
+        "statMultiplier": 1.5,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings",
+            "reinforcedChassis"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 7,
+        "name": "Transcendent",
+        "cost": 650,
+        "scale": 1.39,
+        "statMultiplier": 1.6,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings",
+            "reinforcedChassis",
+            "aeroFins"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 8,
+        "name": "Omega",
+        "cost": 900,
+        "scale": 1.455,
+        "statMultiplier": 1.7,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings",
+            "reinforcedChassis",
+            "aeroFins",
+            "quadExhaust"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 9,
+        "name": "Infinity",
+        "cost": 1250,
+        "scale": 1.52,
+        "statMultiplier": 1.8,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings",
+            "reinforcedChassis",
+            "aeroFins",
+            "quadExhaust",
+            "fusionEngine"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 10,
+        "name": "Absolute",
+        "cost": 2000,
+        "scale": 1.585,
+        "statMultiplier": 2.0,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings",
+            "reinforcedChassis",
+            "aeroFins",
+            "quadExhaust",
+            "fusionEngine",
+            "ultimateSpoiler"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
     }
 ]

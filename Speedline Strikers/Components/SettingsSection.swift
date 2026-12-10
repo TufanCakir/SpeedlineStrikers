@@ -11,43 +11,86 @@ struct SettingsSection: View {
 
     let category: SettingCategory
 
+    // MARK: - Data
+
     private var visibleItems: [SettingDefinition] {
+
         category.items.filter(\.isEnabled)
     }
 
+    // MARK: - Body
+
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 10) {
+        if !visibleItems.isEmpty {
 
-            Text(category.title)
-                .font(.caption.bold())
-                .tracking(3)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: Color.appGradientColors,
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
+            VStack(alignment: .leading, spacing: 12) {
 
-            VStack(spacing: 0) {
+                Section {
 
-                ForEach(visibleItems) { setting in
+                    settingsContent
 
-                    SettingRow(setting: setting)
+                } header: {
 
-                    if setting.id != visibleItems.last?.id {
-
-                        Divider()
-                            .overlay(.white.opacity(0.05))
-                            .padding(.horizontal, 16)
-                    }
+                    sectionHeader
                 }
             }
-            .background(
-                .white.opacity(0.06),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
         }
     }
+
+    // MARK: - Header
+
+    private var sectionHeader: some View {
+
+        Text(category.title.uppercased())
+            .font(.caption2.weight(.heavy))
+            .tracking(3)
+            .foregroundStyle(
+                LinearGradient(
+                    colors: Color.appGradientColors,
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - Content
+
+    private var settingsContent: some View {
+
+        VStack(spacing: 12) {
+
+            ForEach(visibleItems) { setting in
+
+                SettingRow(setting: setting)
+
+                if setting.id != visibleItems.last?.id {
+
+                    Divider()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Preview
+
+#Preview("Settings Sections") {
+
+    ScrollView {
+
+        VStack(spacing: 24) {
+
+            ForEach(GameSettings.shared.categories) { category in
+
+                SettingsSection(category: category)
+            }
+        }
+        .padding()
+    }
+    .foregroundStyle(Color.appWhite)
+    .background(Color.black.ignoresSafeArea())
+    .preferredColorScheme(.dark)
+    .tint(.appBlue)
 }

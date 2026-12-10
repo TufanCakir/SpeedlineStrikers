@@ -1,13 +1,13 @@
 {
-    "levelLength": 600,
-    "speedIncreasePerLevel": 120,
+    "levelLength": 800,
+    "speedIncreasePerLevel": 100,
     "accelerationIncreasePerLevel": 8,
     "maximumSpeed": 3600,
     "maximumAcceleration": 320,
     "traffic": {
-        "initialSpawnInterval": 1.6,
-        "minimumSpawnInterval": 0.35,
-        "difficultyIncrease": 0.12
+        "initialSpawnInterval": 1.8,
+        "minimumSpawnInterval": 0.55,
+        "difficultyIncrease": 0.08
     },
     "rewards": {
         "overtake": 10,

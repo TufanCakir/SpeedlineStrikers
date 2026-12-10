@@ -46,5 +46,125 @@
         "name": "Sprite",
         "width": 512,
         "height": 512
+    },
+    {
+        "id": "profile_picture",
+        "name": "Profile Picture",
+        "width": 800,
+        "height": 800
+    },
+    {
+        "id": "portrait_2_3",
+        "name": "Portrait 2:3",
+        "width": 1200,
+        "height": 1800
+    },
+    {
+        "id": "social_landscape",
+        "name": "Social Landscape",
+        "width": 1200,
+        "height": 630
+    },
+    {
+        "id": "youtube_thumbnail",
+        "name": "YouTube Thumbnail",
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": "youtube_banner",
+        "name": "YouTube Banner",
+        "width": 2560,
+        "height": 1440
+    },
+    {
+        "id": "x_header",
+        "name": "X Header",
+        "width": 1500,
+        "height": 500
+    },
+    {
+        "id": "mobile_wallpaper",
+        "name": "Mobile Wallpaper",
+        "width": 1290,
+        "height": 2796
+    },
+    {
+        "id": "tablet_wallpaper",
+        "name": "Tablet Wallpaper",
+        "width": 2048,
+        "height": 2732
+    },
+    {
+        "id": "desktop_qhd",
+        "name": "Desktop QHD",
+        "width": 2560,
+        "height": 1440
+    },
+    {
+        "id": "ultrawide",
+        "name": "Ultrawide",
+        "width": 3440,
+        "height": 1440
+    },
+    {
+        "id": "wallpaper_5k",
+        "name": "5K Wallpaper",
+        "width": 5120,
+        "height": 2880
+    },
+    {
+        "id": "wallpaper_8k",
+        "name": "8K Wallpaper",
+        "width": 7680,
+        "height": 4320
+    },
+    {
+        "id": "sprite_64",
+        "name": "Sprite 64",
+        "width": 64,
+        "height": 64
+    },
+    {
+        "id": "sprite_128",
+        "name": "Sprite 128",
+        "width": 128,
+        "height": 128
+    },
+    {
+        "id": "sprite_256",
+        "name": "Sprite 256",
+        "width": 256,
+        "height": 256
+    },
+    {
+        "id": "texture_2k",
+        "name": "Texture 2K",
+        "width": 2048,
+        "height": 2048
+    },
+    {
+        "id": "texture_4k",
+        "name": "Texture 4K",
+        "width": 4096,
+        "height": 4096
+    },
+    {
+        "id": "game_banner",
+        "name": "Game Banner",
+        "width": 1920,
+        "height": 480
+    },
+    {
+        "id": "game_cover",
+        "name": "Game Cover",
+        "width": 1600,
+        "height": 2400
+    },
+    {
+        "id": "cinematic",
+        "name": "Cinematic",
+        "width": 2560,
+        "height": 1080
     }
 ]

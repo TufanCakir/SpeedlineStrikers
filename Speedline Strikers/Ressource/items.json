@@ -34,5 +34,77 @@
         "color": "#0051FF",
         "icon": "mode_survival",
         "category": "material"
+    },
+    {
+        "id": "crimson_crystal",
+        "name": "Crimson Crystal",
+        "description": "A crystal infused with crimson energy.",
+        "rarity": "RARE",
+        "color": "#FF003C",
+        "icon": "item_crimson_crystal",
+        "category": "material"
+    },
+    {
+        "id": "solar_cell",
+        "name": "Solar Cell",
+        "description": "A compact source of solar energy.",
+        "rarity": "RARE",
+        "color": "#FFAA00",
+        "icon": "item_solar_cell",
+        "category": "material"
+    },
+    {
+        "id": "toxic_chip",
+        "name": "Toxic Chip",
+        "description": "A mysterious chip recovered from contaminated sectors.",
+        "rarity": "RARE",
+        "color": "#39FF14",
+        "icon": "item_toxic_chip",
+        "category": "material"
+    },
+    {
+        "id": "abyss_pearl",
+        "name": "Abyss Pearl",
+        "description": "A luminous pearl from the abyssal highways.",
+        "rarity": "RARE",
+        "color": "#00D9CC",
+        "icon": "item_abyss_pearl",
+        "category": "material"
+    },
+    {
+        "id": "inferno_ember",
+        "name": "Inferno Ember",
+        "description": "An ember containing intense thermal energy.",
+        "rarity": "EPIC",
+        "color": "#FF5500",
+        "icon": "item_inferno_ember",
+        "category": "material"
+    },
+    {
+        "id": "phantom_fragment",
+        "name": "Phantom Fragment",
+        "description": "An unstable fragment of phantom energy.",
+        "rarity": "EPIC",
+        "color": "#7878FF",
+        "icon": "item_phantom_fragment",
+        "category": "material"
+    },
+    {
+        "id": "neon_circuit",
+        "name": "Neon Circuit",
+        "description": "An advanced circuit powered by neon energy.",
+        "rarity": "EPIC",
+        "color": "#FF00FF",
+        "icon": "item_neon_circuit",
+        "category": "material"
+    },
+    {
+        "id": "eternal_core",
+        "name": "Eternal Core",
+        "description": "A legendary core containing extraordinary energy.",
+        "rarity": "LEGENDARY",
+        "color": "#FFD700",
+        "icon": "item_eternal_core",
+        "category": "material"
     }
 ]

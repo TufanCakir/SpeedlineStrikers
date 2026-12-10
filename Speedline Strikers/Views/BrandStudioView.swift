@@ -11,23 +11,27 @@ struct BrandStudioView: View {
 
     var onBack: (() -> Void)? = nil
 
-    @State private var selectedBackgroundID =
-        "speedline_strikers"
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
 
+    // MARK: - Configuration
+
+    @State private var selectedBackgroundID = "speedline_strikers"
     @State private var selectedPresetID = "app_icon"
-
     @State private var selectedColor: LogoColor = .white
 
     @State private var rotation: Double = 0
-
     @State private var zoom: CGFloat = 0.65
-
     @State private var showTitle = false
 
+    // MARK: - Presentation
+
+    @State private var showBackgroundSelector = false
+    @State private var showColorSelector = false
+    @State private var showFormatSelector = false
+
     @State private var isExporting = false
-
     @State private var showAlert = false
-
     @State private var alertMessage = ""
 
     // MARK: - Logo Colors
@@ -56,14 +60,20 @@ struct BrandStudioView: View {
                 return [.black, .black]
 
             case .blue:
-                return [
-                    Color.appBlue,
-                    Color.appBlue,
-                ]
+                return [.appBlue, .appBlue]
 
             case .gradient:
                 return Color.appGradientColors
             }
+        }
+
+        var gradient: LinearGradient {
+
+            LinearGradient(
+                colors: colors,
+                startPoint: .bottomLeading,
+                endPoint: .topTrailing
+            )
         }
     }
 
@@ -89,47 +99,63 @@ struct BrandStudioView: View {
             && selectedBackground.type == .transparent
     }
 
+    private var canExport: Bool {
+
+        !isExporting && !isInvalidAppIcon
+    }
+
+    // MARK: - Appearance
+
+    private var brandGradient: LinearGradient {
+
+        LinearGradient(
+            colors: Color.appGradientColors,
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
     // MARK: - Body
 
     var body: some View {
 
-        VStack(spacing: 20) {
+        VStack(spacing: 12) {
 
             GameHeader(
                 title: "BRAND STUDIO",
+                showCredits: false,
+                showEventCurrency: false,
                 onBack: onBack
             )
 
             ScrollView {
 
-                VStack(spacing: 14) {
+                VStack(spacing: 16) {
 
                     previewSection
 
-                    backgroundSection
+                    sectionDivider
 
-                    colorSection
+                    configurationSection
+
+                    sectionDivider
 
                     transformSection
-
-                    formatSection
-
-                    overlaySection
-
-                    exportSection
                 }
             }
             .scrollIndicators(.hidden)
+            .disabled(isExporting)
+
+            sectionDivider
+
+            exportSection
 
             GameFooter()
         }
-        .padding(16)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
-        .background(Color.black)
+        .foregroundStyle(Color.appWhite)
+        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .tint(.appBlue)
         .alert(
             "BRAND STUDIO",
             isPresented: $showAlert
@@ -160,7 +186,18 @@ struct BrandStudioView: View {
 
     private var previewSection: some View {
 
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
+
+            HStack {
+
+                sectionTitle("PREVIEW")
+
+                Spacer()
+
+                Text(selectedPreset.name.uppercased())
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(.secondary)
+            }
 
             Color.clear
                 .aspectRatio(
@@ -172,24 +209,22 @@ struct BrandStudioView: View {
                     ZStack {
 
                         if selectedBackground.type == .transparent {
-
                             checkerboard
                         }
 
                         canvas
                     }
                 }
-                .clipShape(
-                    RoundedRectangle(cornerRadius: 12)
-                )
+                .clipped()
                 .overlay {
 
-                    RoundedRectangle(cornerRadius: 12)
+                    Rectangle()
                         .strokeBorder(
-                            Color.white.opacity(0.15),
+                            .white.opacity(0.15),
                             lineWidth: 1
                         )
                 }
+                .frame(maxWidth: 420)
 
             HStack {
 
@@ -197,9 +232,13 @@ struct BrandStudioView: View {
 
                 Spacer()
 
-                Text("PNG")
+                Text(
+                    selectedBackground.type == .transparent
+                        ? "PNG · ALPHA"
+                        : "PNG"
+                )
             }
-            .font(.caption.monospaced())
+            .font(.caption2.monospaced())
             .foregroundStyle(.secondary)
         }
     }
@@ -231,170 +270,425 @@ struct BrandStudioView: View {
                         height: tile
                     )
 
+                    let color: Color =
+                        (row + column).isMultiple(of: 2)
+                        ? .gray.opacity(0.25)
+                        : .gray.opacity(0.45)
+
                     context.fill(
                         Path(rect),
-                        with: .color(
-                            (row + column).isMultiple(of: 2)
-                                ? Color.gray.opacity(0.25)
-                                : Color.gray.opacity(0.45)
-                        )
+                        with: .color(color)
                     )
                 }
             }
         }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Configuration
+
+    private var configurationSection: some View {
+
+        VStack(spacing: 0) {
+
+            backgroundSection
+
+            Divider()
+
+            colorSection
+
+            Divider()
+
+            formatSection
+
+            Divider()
+
+            overlaySection
+        }
+    }
+
+    // MARK: - Selection Row
+
+    private func selectionRow(
+        title: String,
+        value: String,
+        icon: String
+    ) -> some View {
+
+        HStack(spacing: 12) {
+
+            Image(systemName: icon)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Color.appBlue)
+                .frame(width: 24)
+
+            Text(title)
+                .font(.caption.weight(.heavy))
+
+            Spacer(minLength: 8)
+
+            Text(value)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.appBlue)
+                .lineLimit(1)
+
+            Image(systemName: "chevron.down")
+                .font(.caption2.bold())
+                .foregroundStyle(.secondary)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Background
 
     private var backgroundSection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        Button {
 
-            sectionTitle("BACKGROUND")
+            showBackgroundSelector = true
 
-            ScrollView(.horizontal) {
+        } label: {
 
-                HStack(spacing: 12) {
+            selectionRow(
+                title: "BACKGROUND",
+                value: selectedBackground.name,
+                icon: "photo"
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Background")
+        .accessibilityValue(selectedBackground.name)
+        .popover(isPresented: $showBackgroundSelector) {
 
-                    ForEach(StudioBackground.catalog) { item in
-
-                        Button {
-
-                            selectedBackgroundID = item.id
-
-                        } label: {
-
-                            VStack(spacing: 6) {
-
-                                ZStack {
-
-                                    if item.type == .transparent {
-
-                                        checkerboard
-                                    }
-
-                                    StudioBackgroundView(
-                                        background: item
-                                    )
-                                }
-                                .frame(width: 65, height: 65)
-                                .clipShape(
-                                    RoundedRectangle(
-                                        cornerRadius: 8
-                                    )
-                                )
-                                .overlay {
-
-                                    RoundedRectangle(
-                                        cornerRadius: 8
-                                    )
-                                    .strokeBorder(
-                                        selectedBackgroundID == item.id
-                                            ? Color.appBlue
-                                            : Color.white.opacity(0.15),
-                                        lineWidth: 2
-                                    )
-                                }
-
-                                Text(item.name)
-                                    .font(.caption2)
-                                    .lineLimit(1)
-                            }
-                            .frame(width: 80)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
+            backgroundSelector
+                .presentationCompactAdaptation(.popover)
+                .preferredColorScheme(.dark)
         }
     }
 
-    // MARK: - Color
+    private var backgroundSelector: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            sectionTitle("SELECT BACKGROUND")
+                .padding(.horizontal)
+                .padding(.top)
+
+            ScrollView {
+
+                LazyVGrid(
+                    columns: [
+                        GridItem(.adaptive(minimum: 72))
+                    ],
+                    spacing: 12
+                ) {
+
+                    ForEach(StudioBackground.catalog) { item in
+
+                        backgroundOption(item)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .frame(width: 280, height: 320)
+    }
+
+    private func backgroundOption(
+        _ item: StudioBackground
+    ) -> some View {
+
+        let isSelected = selectedBackgroundID == item.id
+
+        return Button {
+
+            selectedBackgroundID = item.id
+            showBackgroundSelector = false
+
+        } label: {
+
+            VStack(spacing: 6) {
+
+                Color.clear
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay {
+
+                        ZStack {
+
+                            if item.type == .transparent {
+                                checkerboard
+                            }
+
+                            StudioBackgroundView(
+                                background: item
+                            )
+                        }
+                    }
+                    .clipped()
+                    .overlay {
+
+                        Rectangle()
+                            .strokeBorder(
+                                isSelected
+                                    ? Color.appBlue
+                                    : .white.opacity(0.15),
+                                lineWidth: isSelected ? 2 : 1
+                            )
+                    }
+
+                Text(item.name)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(
+            isSelected ? .isSelected : []
+        )
+    }
+
+    // MARK: - Logo Color
 
     private var colorSection: some View {
+
+        Button {
+
+            showColorSelector = true
+
+        } label: {
+
+            selectionRow(
+                title: "LOGO COLOR",
+                value: selectedColor.title,
+                icon: "paintpalette"
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Logo color")
+        .accessibilityValue(selectedColor.title)
+        .popover(isPresented: $showColorSelector) {
+
+            colorSelector
+                .presentationCompactAdaptation(.popover)
+                .preferredColorScheme(.dark)
+        }
+    }
+
+    private var colorSelector: some View {
 
         VStack(alignment: .leading, spacing: 12) {
 
             sectionTitle("LOGO COLOR")
 
-            HStack(spacing: 8) {
+            ForEach(LogoColor.allCases) { color in
 
-                ForEach(LogoColor.allCases) { color in
+                Button {
+
+                    selectedColor = color
+                    showColorSelector = false
+
+                } label: {
+
+                    HStack(spacing: 12) {
+
+                        BrandLogoShape()
+                            .fill(color.gradient)
+                            .frame(width: 26, height: 26)
+                            .padding(6)
+                            .background(
+                                color == .black
+                                    ? Color.white
+                                    : Color.gray.opacity(0.15),
+                                in: RoundedRectangle(
+                                    cornerRadius: 6
+                                )
+                            )
+
+                        Text(color.title)
+                            .font(.subheadline.weight(.medium))
+
+                        Spacer()
+
+                        if selectedColor == color {
+
+                            Image(systemName: "checkmark")
+                                .fontWeight(.bold)
+                                .foregroundStyle(Color.appBlue)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(
+                    selectedColor == color
+                        ? .isSelected
+                        : []
+                )
+            }
+        }
+        .padding(16)
+        .frame(width: 240)
+    }
+
+    // MARK: - Export Format
+
+    private var formatSection: some View {
+
+        Button {
+
+            showFormatSelector = true
+
+        } label: {
+
+            selectionRow(
+                title: "EXPORT FORMAT",
+                value: selectedPreset.name,
+                icon: "aspectratio"
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Export format")
+        .accessibilityValue(selectedPreset.name)
+        .popover(isPresented: $showFormatSelector) {
+
+            formatSelector
+                .presentationCompactAdaptation(.popover)
+                .preferredColorScheme(.dark)
+        }
+    }
+
+    private var formatSelector: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            sectionTitle("EXPORT FORMAT")
+                .padding(.horizontal)
+                .padding(.top)
+
+            List {
+
+                ForEach(StudioExportPreset.catalog) { preset in
 
                     Button {
 
-                        selectedColor = color
+                        selectedPresetID = preset.id
+                        showFormatSelector = false
 
                     } label: {
 
-                        VStack(spacing: 8) {
+                        HStack(spacing: 12) {
 
-                            BrandLogoShape()
-                                .fill(
-                                    LinearGradient(
-                                        colors: color.colors,
-                                        startPoint: .bottomLeading,
-                                        endPoint: .topTrailing
-                                    )
-                                )
-                                .frame(width: 36, height: 36)
-                                .padding(8)
-                                .background(
-                                    color == .black
-                                        ? Color.white
-                                        : Color.gray.opacity(0.15)
-                                )
-                                .clipShape(
-                                    RoundedRectangle(
-                                        cornerRadius: 8
-                                    )
-                                )
-
-                            Text(color.title)
-                                .font(.caption2.bold())
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            Color.white.opacity(0.06)
-                        )
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 10)
-                        )
-                        .overlay {
-
-                            RoundedRectangle(cornerRadius: 10)
+                            Rectangle()
                                 .strokeBorder(
-                                    selectedColor == color
-                                        ? Color.appBlue
-                                        : Color.clear,
-                                    lineWidth: 2
+                                    Color.appBlue,
+                                    lineWidth: 1.5
                                 )
+                                .aspectRatio(
+                                    preset.aspectRatio,
+                                    contentMode: .fit
+                                )
+                                .frame(width: 28, height: 28)
+
+                            VStack(
+                                alignment: .leading,
+                                spacing: 4
+                            ) {
+
+                                Text(preset.name)
+                                    .font(.subheadline.weight(.heavy))
+
+                                Text(preset.resolution)
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            if selectedPresetID == preset.id {
+
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.appBlue)
+                            }
                         }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(
+                        selectedPresetID == preset.id
+                            ? .isSelected
+                            : []
+                    )
                 }
             }
+            .listStyle(.plain)
         }
+        .frame(width: 280, height: 320)
+    }
+
+    // MARK: - Overlay
+
+    private var overlaySection: some View {
+
+        Toggle(isOn: $showTitle) {
+
+            HStack(spacing: 12) {
+
+                Image(systemName: "textformat")
+                    .foregroundStyle(Color.appBlue)
+                    .frame(width: 24)
+
+                Text("SHOW GAME TITLE")
+                    .font(.caption.weight(.heavy))
+            }
+        }
+        .frame(minHeight: 44)
     }
 
     // MARK: - Transform
 
     private var transformSection: some View {
 
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
 
-            sectionTitle("TRANSFORM")
+            HStack {
+
+                sectionTitle("TRANSFORM")
+
+                Spacer()
+
+                Button {
+
+                    resetTransform()
+
+                } label: {
+
+                    Label(
+                        "RESET",
+                        systemImage: "arrow.counterclockwise"
+                    )
+                    .font(.caption2.weight(.heavy))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.appBlue)
+                .frame(minHeight: 44)
+            }
 
             HStack {
 
                 Text("Rotation")
+                    .font(.subheadline)
 
                 Spacer()
 
                 Text("\(Int(rotation))°")
-                    .monospacedDigit()
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Color.appBlue)
             }
 
             Slider(
@@ -402,16 +696,29 @@ struct BrandStudioView: View {
                 in: -180...180,
                 step: 1
             )
-            .tint(Color.appBlue)
+            .accessibilityLabel("Logo rotation")
+            .accessibilityValue("\(Int(rotation)) degrees")
+
+            ControlGroup {
+
+                rotationButton(-180)
+                rotationButton(-90)
+                rotationButton(0)
+                rotationButton(90)
+                rotationButton(180)
+            }
+            .controlSize(.small)
 
             HStack {
 
                 Text("Zoom")
+                    .font(.subheadline)
 
                 Spacer()
 
                 Text("\(Int(zoom * 100))%")
-                    .monospacedDigit()
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Color.appBlue)
             }
 
             Slider(
@@ -419,102 +726,39 @@ struct BrandStudioView: View {
                 in: 0.2...1.2,
                 step: 0.01
             )
-            .tint(Color.appBlue)
-
-            Button("RESET TRANSFORM") {
-
-                rotation = 0
-                zoom = 0.65
-            }
-            .font(.caption.bold())
-            .foregroundStyle(Color.appBlue)
+            .accessibilityLabel("Logo zoom")
+            .accessibilityValue("\(Int(zoom * 100)) percent")
         }
-        .padding(16)
-        .background(
-            Color.white.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 12)
-        )
     }
 
-    // MARK: - Format
+    private func rotationButton(
+        _ value: Double
+    ) -> some View {
 
-    private var formatSection: some View {
+        Button("\(Int(value))°") {
 
-        VStack(alignment: .leading, spacing: 12) {
-
-            sectionTitle("EXPORT FORMAT")
-
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible()),
-                ],
-                spacing: 10
+            withAnimation(
+                reduceMotion
+                    ? nil
+                    : .easeInOut(duration: 0.2)
             ) {
 
-                ForEach(StudioExportPreset.catalog) { preset in
-
-                    Button {
-
-                        selectedPresetID = preset.id
-
-                    } label: {
-
-                        VStack(alignment: .leading, spacing: 6) {
-
-                            Text(preset.name)
-                                .font(.subheadline.bold())
-
-                            Text(preset.resolution)
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(
-                            maxWidth: .infinity,
-                            alignment: .leading
-                        )
-                        .padding(12)
-                        .background(
-                            Color.white.opacity(0.06)
-                        )
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 10)
-                        )
-                        .overlay {
-
-                            RoundedRectangle(cornerRadius: 10)
-                                .strokeBorder(
-                                    selectedPresetID == preset.id
-                                        ? Color.appBlue
-                                        : Color.clear,
-                                    lineWidth: 2
-                                )
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
+                rotation = value
             }
         }
+        .font(.caption2.monospacedDigit())
     }
 
-    // MARK: - Overlay
+    private func resetTransform() {
 
-    private var overlaySection: some View {
+        withAnimation(
+            reduceMotion
+                ? nil
+                : .easeInOut(duration: 0.2)
+        ) {
 
-        VStack(alignment: .leading, spacing: 12) {
-
-            sectionTitle("OVERLAYS")
-
-            Toggle(
-                "Show Game Title",
-                isOn: $showTitle
-            )
-            .tint(Color.appBlue)
-            .padding(16)
-            .background(
-                Color.white.opacity(0.06),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
+            rotation = 0
+            zoom = 0.65
         }
     }
 
@@ -522,13 +766,16 @@ struct BrandStudioView: View {
 
     private var exportSection: some View {
 
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
 
             if isInvalidAppIcon {
 
-                Text("App icons require an opaque background.")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                Label(
+                    "App icons require an opaque background.",
+                    systemImage: "exclamationmark.triangle"
+                )
+                .font(.caption)
+                .foregroundStyle(.orange)
             }
 
             Button {
@@ -537,7 +784,7 @@ struct BrandStudioView: View {
 
             } label: {
 
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
 
                     if isExporting {
 
@@ -546,36 +793,30 @@ struct BrandStudioView: View {
 
                     } else {
 
-                        GameIconView(id: "studio_export")
-                            .frame(width: 24, height: 24)
+                        GameIconView(
+                            id: "studio_export",
+                            gradientColors: [.white]
+                        )
+                        .frame(width: 22, height: 22)
                     }
 
                     Text(
                         isExporting
                             ? "EXPORTING..."
-                            : "EXPORT TO PHOTOS"
+                            : "SAVE PNG"
                     )
-                    .font(.headline)
+                    .font(.headline.weight(.black))
                     .italic()
                 }
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(18)
-                .background(Color.appBlue)
-                .clipShape(
-                    RoundedRectangle(cornerRadius: 12)
-                )
+                .frame(minHeight: 44)
             }
-            .buttonStyle(.plain)
-            .disabled(
-                isExporting || isInvalidAppIcon
-            )
-            .opacity(
-                isExporting || isInvalidAppIcon
-                    ? 0.5
-                    : 1
-            )
+            .buttonStyle(.borderedProminent)
+            .disabled(!canExport)
+            .accessibilityLabel("Save PNG to Photos")
 
-            Text("PNG • \(selectedPreset.resolution)")
+            Text("PNG · \(selectedPreset.resolution)")
                 .font(.caption2.monospaced())
                 .foregroundStyle(.secondary)
         }
@@ -585,11 +826,12 @@ struct BrandStudioView: View {
 
     private func exportToPhotos() {
 
-        guard !isExporting,
-            !isInvalidAppIcon
-        else {
+        guard canExport else {
             return
         }
+
+        let exportCanvas = canvas
+        let exportPreset = selectedPreset
 
         isExporting = true
 
@@ -604,8 +846,8 @@ struct BrandStudioView: View {
             do {
 
                 let data = try StudioExportManager.render(
-                    content: canvas,
-                    preset: selectedPreset
+                    content: exportCanvas,
+                    preset: exportPreset
                 )
 
                 try await StudioExportManager.saveToPhotos(
@@ -629,19 +871,39 @@ struct BrandStudioView: View {
     ) -> some View {
 
         Text(title)
-            .font(.caption.bold())
+            .font(.caption2.weight(.heavy))
             .tracking(3)
-            .foregroundStyle(
+            .foregroundStyle(brandGradient)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - Section Divider
+
+    private var sectionDivider: some View {
+
+        Rectangle()
+            .fill(
                 LinearGradient(
-                    colors: Color.appGradientColors,
+                    colors: [
+                        Color.appBlue,
+                        Color.white.opacity(0.15),
+                        Color.clear,
+                    ],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
             )
+            .frame(height: 1)
     }
 }
 
-#Preview {
+// MARK: - Preview
 
-    BrandStudioView()
+#Preview("Brand Studio") {
+
+    BrandStudioView {
+
+        print("Back")
+    }
+    .preferredColorScheme(.dark)
 }

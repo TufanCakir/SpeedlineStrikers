@@ -10,113 +10,68 @@ import SwiftUI
 struct RecordOverviewView: View {
 
     @ObservedObject private var manager = RecordManager.shared
-
     @ObservedObject private var settings = GameSettings.shared
 
-    private let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-    ]
+    // MARK: - Appearance
+
+    private var brandGradient: LinearGradient {
+        LinearGradient(
+            colors: Color.appGradientColors,
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
+    // MARK: - Formatting
 
     private var formattedTopSpeed: String {
 
         if settings.speedUnit == "mph" {
-
             return "\(Int(manager.topSpeed * 0.621371)) MPH"
         }
 
         return "\(Int(manager.topSpeed)) KM/H"
     }
 
+    private var formattedDistance: String {
+
+        let distance = manager.totalDistance / 1000
+
+        return "\(distance.formatted(.number.precision(.fractionLength(2)))) KM"
+    }
+
+    // MARK: - Body
+
     var body: some View {
 
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
 
             personalBest
 
-            LazyVGrid(columns: columns, spacing: 12) {
+            sectionDivider
 
-                statCard(
-                    "TOTAL RACES",
-                    value: manager.totalRaces.formatted(),
-                    icon: "record_races"
-                )
-
-                statCard(
-                    "TOTAL DISTANCE",
-                    value: String(
-                        format: "%.2f KM",
-                        manager.totalDistance / 1000
-                    ),
-                    icon: "record_distance"
-                )
-
-                statCard(
-                    "OVERTAKES",
-                    value: manager.totalOvertakes.formatted(),
-                    icon: "record_overtakes"
-                )
-
-                statCard(
-                    "EARNED CREDITS",
-                    value: "\(manager.totalCredits.formatted()) CR",
-                    icon: "credits"
-                )
-
-                statCard(
-                    "TOP SPEED",
-                    value: formattedTopSpeed,
-                    icon: "record_speed"
-                )
-
-                statCard(
-                    "PLAY TIME",
-                    value: RaceRecord.formatDuration(
-                        manager.totalDuration
-                    ),
-                    icon: "record_duration"
-                )
-
-                statCard(
-                    "COLLISIONS",
-                    value: manager.totalCollisions.formatted(),
-                    icon: "record_collisions"
-                )
-
-                statCard(
-                    "HIGHEST LEVEL",
-                    value: manager.highestLevel.formatted(),
-                    icon: "records"
-                )
-            }
+            statisticsSection
 
             favoriteHypercar
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Personal Best
 
     private var personalBest: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 6) {
 
-            Text("PERSONAL BEST · ENDLESS")
-                .font(.caption.bold())
-                .tracking(1)
-                .foregroundStyle(.secondary)
+            sectionTitle("PERSONAL BEST · ENDLESS")
 
             if let record = manager.bestRecord(for: "endless") {
 
                 Text(record.formattedDistance)
-                    .font(.title2.weight(.black))
+                    .font(.system(size: 32, weight: .black))
                     .italic()
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: Color.appGradientColors,
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
+                    .monospacedDigit()
+                    .foregroundStyle(brandGradient)
 
                 HStack {
 
@@ -135,7 +90,7 @@ struct RecordOverviewView: View {
             } else {
 
                 Text("NO RECORD YET")
-                    .font(.title2.bold())
+                    .font(.title2.weight(.black))
                     .italic()
 
                 Text("Complete your first race.")
@@ -144,45 +99,102 @@ struct RecordOverviewView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(
-            Color.appBlue.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: 14)
-        )
+        .padding(.vertical, 8)
     }
 
-    // MARK: - Statistic Card
+    // MARK: - Statistics
 
-    private func statCard(
+    private var statisticsSection: some View {
+
+        VStack(alignment: .leading, spacing: 8) {
+
+            sectionTitle("CAREER STATISTICS")
+
+            VStack(spacing: 0) {
+
+                statRow(
+                    "TOTAL RACES",
+                    value: manager.totalRaces.formatted(),
+                    icon: "record_races"
+                )
+
+                statRow(
+                    "TOTAL DISTANCE",
+                    value: formattedDistance,
+                    icon: "record_distance"
+                )
+
+                statRow(
+                    "OVERTAKES",
+                    value: manager.totalOvertakes.formatted(),
+                    icon: "record_overtakes"
+                )
+
+                statRow(
+                    "EARNED CREDITS",
+                    value: "\(manager.totalCredits.formatted()) CR",
+                    icon: "credits"
+                )
+
+                statRow(
+                    "TOP SPEED",
+                    value: formattedTopSpeed,
+                    icon: "record_speed"
+                )
+
+                statRow(
+                    "PLAY TIME",
+                    value: RaceRecord.formatDuration(
+                        manager.totalDuration
+                    ),
+                    icon: "record_duration"
+                )
+
+                statRow(
+                    "COLLISIONS",
+                    value: manager.totalCollisions.formatted(),
+                    icon: "record_collisions"
+                )
+
+                statRow(
+                    "HIGHEST LEVEL",
+                    value: manager.highestLevel.formatted(),
+                    icon: "records"
+                )
+            }
+        }
+    }
+
+    // MARK: - Statistic Row
+
+    private func statRow(
         _ title: String,
         value: String,
         icon: String
     ) -> some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) {
 
             GameIconView(id: icon)
-                .frame(width: 30, height: 30)
-
-            Text(value)
-                .font(.system(size: 22, weight: .heavy))
-                .italic()
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .frame(width: 22, height: 22)
+                .accessibilityHidden(true)
 
             Text(title)
-                .font(.caption2.monospaced())
+                .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
+
+            Spacer(minLength: 8)
+
+            Text(value)
+                .font(.subheadline.weight(.heavy))
+                .italic()
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .frame(
-            maxWidth: .infinity,
-            alignment: .leading
-        )
-        .padding(16)
-        .background(
-            .white.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 12)
-        )
+        .frame(minHeight: 36)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Favorite Hypercar
@@ -196,61 +208,101 @@ struct RecordOverviewView: View {
 
             let races = manager.races(with: id)
 
-            let usage =
-                Double(races)
-                / Double(max(1, manager.totalRaces))
+            let usage = min(
+                max(
+                    Double(races) / Double(max(1, manager.totalRaces)),
+                    0
+                ),
+                1
+            )
 
-            VStack(alignment: .leading, spacing: 12) {
+            sectionDivider
 
-                Text("FAVORITE HYPERCAR")
-                    .font(.caption.bold())
-                    .tracking(2)
-                    .foregroundStyle(Color.appBlue)
+            VStack(alignment: .leading, spacing: 8) {
 
-                HStack(spacing: 20) {
+                sectionTitle("FAVORITE HYPERCAR")
+
+                HStack(spacing: 16) {
 
                     HypercarPreview(car: car)
-                        .frame(width: 70, height: 110)
+                        .frame(width: 54, height: 84)
+                        .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 8) {
 
                         Text(car.name.uppercased())
-                            .font(.headline)
+                            .font(.headline.weight(.black))
                             .italic()
 
-                        Text("\(races) RACES")
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                        HStack {
 
-                        Text(
-                            usage.formatted(
-                                .percent.precision(
-                                    .fractionLength(1)
+                            Text("\(races.formatted()) RACES")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+
+                            Spacer()
+
+                            Text(
+                                usage.formatted(
+                                    .percent.precision(
+                                        .fractionLength(1)
+                                    )
                                 )
                             )
-                        )
-                        .font(.title.bold())
-                        .foregroundStyle(car.color)
+                            .font(.subheadline.weight(.heavy))
+                            .monospacedDigit()
+                            .foregroundStyle(car.color)
+                        }
 
-                        Text("USAGE RATE")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        ProgressView(value: usage)
+                            .tint(car.color)
+                            .accessibilityLabel("Usage rate")
                     }
-
-                    Spacer()
                 }
-                .padding(16)
-                .background(
-                    .white.opacity(0.06),
-                    in: RoundedRectangle(cornerRadius: 12)
-                )
             }
         }
     }
+
+    // MARK: - Section Title
+
+    private func sectionTitle(_ title: String) -> some View {
+
+        Text(title)
+            .font(.caption2.weight(.heavy))
+            .tracking(3)
+            .foregroundStyle(brandGradient)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - Section Divider
+
+    private var sectionDivider: some View {
+
+        Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.appBlue,
+                        Color.white.opacity(0.15),
+                        Color.clear,
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .frame(height: 1)
+    }
 }
 
-#Preview {
-    RecordOverviewView()
-        .padding()
-        .preferredColorScheme(.dark)
+// MARK: - Preview
+
+#Preview("Record Overview") {
+
+    ScrollView {
+
+        RecordOverviewView()
+    }
+    .foregroundStyle(.white)
+    .background(Color.black.ignoresSafeArea())
+    .preferredColorScheme(.dark)
 }

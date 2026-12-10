@@ -11,12 +11,16 @@ struct AbilityButton: View {
 
     let scene: GameScene
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+
     private let buttonSize: CGFloat = 64
     private let ringWidth: CGFloat = 3
 
     // MARK: - State
 
-    private enum AbilityState {
+    private enum AbilityState: Equatable {
+
         case passive
         case ready
         case active
@@ -55,41 +59,69 @@ struct AbilityButton: View {
             .periodic(from: .now, by: 0.1)
         ) { _ in
 
+            abilityControl
+                .sensoryFeedback(
+                    .impact(weight: .medium),
+                    trigger: scene.isAbilityActive
+                ) { oldValue, newValue in
+
+                    !oldValue && newValue
+                }
+        }
+    }
+
+    // MARK: - Ability Control
+
+    @ViewBuilder
+    private var abilityControl: some View {
+
+        if state == .passive {
+
+            abilityContent
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(ability.name)
+                .accessibilityValue(status)
+                .accessibilityHint(ability.description)
+
+        } else {
+
             Button {
+
+                guard state == .ready else {
+                    return
+                }
+
                 scene.activateAbility()
+
             } label: {
 
-                VStack(spacing: 6) {
-
-                    abilityRing
-
-                    statusView
-
-                    Text(ability.name.uppercased())
-                        .font(
-                            .system(
-                                size: 9,
-                                weight: .semibold
-                            )
-                        )
-                        .tracking(0.8)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                .frame(minWidth: 90)
+                abilityContent
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(state != .ready)
-            .sensoryFeedback(
-                .impact(weight: .medium),
-                trigger: scene.isAbilityActive
-            ) { oldValue, newValue in
-                !oldValue && newValue
-            }
             .accessibilityLabel(ability.name)
             .accessibilityValue(status)
             .accessibilityHint(ability.description)
         }
+    }
+
+    // MARK: - Content
+
+    private var abilityContent: some View {
+
+        VStack(spacing: 4) {
+
+            abilityRing
+
+            Text(ability.name.uppercased())
+                .font(.caption2.weight(.heavy))
+                .italic()
+                .foregroundStyle(.white.opacity(0.8))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(width: 90)
     }
 
     // MARK: - Ability Ring
@@ -107,43 +139,57 @@ struct AbilityButton: View {
                     lineWidth: ringWidth
                 )
 
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(
-                    tintColor,
-                    style: StrokeStyle(
-                        lineWidth: ringWidth,
-                        lineCap: .round
-                    )
-                )
-                .rotationEffect(.degrees(-90))
-                .padding(ringWidth / 2)
+            progressRing
 
-            GameIconView(id: ability.icon)
-                .frame(width: 28, height: 28)
-                .font(
-                    .system(
-                        size: 25,
-                        weight: .semibold
-                    )
+            VStack(spacing: 3) {
+
+                GameIconView(
+                    id: ability.icon,
+                    gradientColors: [tintColor]
                 )
-                .foregroundStyle(tintColor)
+                .frame(width: 26, height: 26)
                 .scaleEffect(
-                    state == .active ? 1.12 : 1
+                    state == .active && !reduceMotion
+                        ? 1.08
+                        : 1
                 )
+
+                statusView
+            }
         }
         .frame(
             width: buttonSize,
             height: buttonSize
         )
         .animation(
-            .linear(duration: 0.1),
-            value: progress
-        )
-        .animation(
-            .easeInOut(duration: 0.2),
+            reduceMotion
+                ? nil
+                : .easeInOut(duration: 0.15),
             value: state
         )
+    }
+
+    // MARK: - Progress Ring
+
+    private var progressRing: some View {
+
+        Circle()
+            .trim(from: 0, to: progress)
+            .stroke(
+                tintColor,
+                style: StrokeStyle(
+                    lineWidth: ringWidth,
+                    lineCap: .round
+                )
+            )
+            .rotationEffect(.degrees(-90))
+            .padding(ringWidth / 2)
+            .animation(
+                reduceMotion
+                    ? nil
+                    : .linear(duration: 0.1),
+                value: progress
+            )
     }
 
     // MARK: - Status View
@@ -153,15 +199,23 @@ struct AbilityButton: View {
         Text(status)
             .font(
                 .system(
-                    size: 11,
-                    weight: .bold,
+                    size: 9,
+                    weight: .heavy,
                     design: .monospaced
                 )
             )
             .foregroundStyle(tintColor)
-            .contentTransition(.numericText())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .contentTransition(
+                reduceMotion
+                    ? .identity
+                    : .numericText(countsDown: true)
+            )
             .animation(
-                .easeInOut(duration: 0.15),
+                reduceMotion
+                    ? nil
+                    : .easeInOut(duration: 0.1),
                 value: status
             )
     }
@@ -173,6 +227,7 @@ struct AbilityButton: View {
         switch state {
 
         case .passive, .ready:
+
             return 1
 
         case .active:
@@ -198,6 +253,7 @@ struct AbilityButton: View {
             )
 
         case .unavailable:
+
             return 0
         }
     }
@@ -209,38 +265,46 @@ struct AbilityButton: View {
         switch state {
 
         case .passive:
+
             return "PASSIVE"
 
         case .ready:
+
             return "READY"
 
         case .active:
+
             return String(
                 format: "%.1fs",
-                scene.remainingAbilityDuration
+                max(0, scene.remainingAbilityDuration)
             )
 
         case .cooldown:
+
             return "\(Int(ceil(scene.remainingCooldown)))s"
 
         case .unavailable:
-            return "UNAVAILABLE"
+
+            return "OFF"
         }
     }
 
-    // MARK: - Colors
+    // MARK: - Appearance
 
     private var tintColor: Color {
 
         switch state {
 
         case .passive, .ready, .active:
+
             return scene.currentHypercarColor
 
         case .cooldown:
+
             return .gray
 
         case .unavailable:
+
             return .gray.opacity(0.5)
         }
     }
@@ -251,6 +315,12 @@ struct AbilityButton: View {
         _ value: Double
     ) -> CGFloat {
 
-        CGFloat(min(max(value, 0), 1))
+        guard value.isFinite else {
+            return 0
+        }
+
+        return CGFloat(
+            min(max(value, 0), 1)
+        )
     }
 }

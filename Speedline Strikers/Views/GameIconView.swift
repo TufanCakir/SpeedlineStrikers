@@ -14,55 +14,41 @@ struct GameIconView: View {
     let id: String
 
     var gradientColors: [Color]? = nil
-
-    @AppStorage("selectedCar")
-    private var selectedCar = "striker"
+    var accessibilityTitle: String? = nil
 
     private static let canvasSize: CGFloat = 64
-
-    // MARK: - Icon
-
-    private var icon: GameIcon? {
-
-        GameIcon.find(id)
-    }
 
     // MARK: - Body
 
     var body: some View {
 
-        Group {
-
-            if let icon {
-
-                switch icon.type {
-
-                case .vector:
-
-                    vectorIcon(icon)
-
-                case .hypercar:
-
-                    hypercarIcon
-                }
-
-            } else {
-
-                missingIcon
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityHidden(true)
+        iconContent
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityLabel(accessibilityTitle ?? "")
+            .accessibilityHidden(accessibilityTitle == nil)
     }
 
-    // MARK: - Hypercar Renderer
+    // MARK: - Icon Content
 
-    private var hypercarIcon: some View {
+    @ViewBuilder
+    private var iconContent: some View {
 
-        HypercarPreview(
-            car: Hypercar.find(selectedCar)
-        )
-        .padding(3)
+        if let icon = GameIcon.find(id) {
+
+            switch icon.type {
+
+            case .vector:
+                vectorIcon(icon)
+
+            case .hypercar:
+                HypercarIconContent()
+
+            }
+
+        } else {
+
+            missingIcon
+        }
     }
 
     // MARK: - Vector Renderer
@@ -71,51 +57,54 @@ struct GameIconView: View {
         _ icon: GameIcon
     ) -> some View {
 
-        Canvas { context, size in
+        let paths = icon.paths.compactMap(makePath)
+        let shading = makeShading(for: icon)
 
-            let dimension = Self.canvasSize
+        return normalizedCanvas { context in
 
-            let scale = min(
-                size.width / dimension,
-                size.height / dimension
-            )
+            for path in paths {
 
-            guard scale > 0 else { return }
-
-            var ctx = context
-
-            ctx.translateBy(
-                x: (size.width - dimension * scale) / 2,
-                y: (size.height - dimension * scale) / 2
-            )
-
-            ctx.scaleBy(
-                x: scale,
-                y: scale
-            )
-
-            let colors = resolvedColors(for: icon)
-
-            let shading = makeShading(
-                colors: colors
-            )
-
-            for points in icon.paths {
-
-                guard
-                    let path = makePath(
-                        from: points
-                    )
-                else {
-
-                    continue
-                }
-
-                ctx.fill(
+                context.fill(
                     path,
                     with: shading
                 )
             }
+        }
+    }
+
+    // MARK: - Normalized Canvas
+
+    private func normalizedCanvas(
+        _ render: @escaping (GraphicsContext) -> Void
+    ) -> some View {
+
+        Canvas { context, size in
+
+            let dimension = Self.canvasSize
+
+            let scale =
+                min(
+                    size.width,
+                    size.height
+                ) / dimension
+
+            guard scale.isFinite, scale > 0 else {
+                return
+            }
+
+            var context = context
+
+            context.translateBy(
+                x: (size.width - dimension * scale) / 2,
+                y: (size.height - dimension * scale) / 2
+            )
+
+            context.scaleBy(
+                x: scale,
+                y: scale
+            )
+
+            render(context)
         }
     }
 
@@ -132,41 +121,38 @@ struct GameIconView: View {
             return gradientColors
         }
 
-        let colors = icon.colors.map {
+        if !icon.colors.isEmpty {
 
-            Color(hex: $0)
+            return icon.colors.map {
+                Color(hex: $0)
+            }
         }
 
-        return colors.isEmpty
-            ? Color.appGradientColors
-            : colors
+        return Color.appGradientColors
     }
 
     // MARK: - Shading
 
     private func makeShading(
-        colors: [Color]
+        for icon: GameIcon
     ) -> GraphicsContext.Shading {
 
-        guard let firstColor = colors.first else {
+        let colors = resolvedColors(for: icon)
 
-            return .color(Color.appBlue)
+        guard let firstColor = colors.first else {
+            return .color(.appBlue)
         }
 
-        if colors.count == 1 {
-
+        guard colors.count > 1 else {
             return .color(firstColor)
         }
 
         return .linearGradient(
-
             Gradient(colors: colors),
-
             startPoint: CGPoint(
                 x: 0,
                 y: Self.canvasSize
             ),
-
             endPoint: CGPoint(
                 x: Self.canvasSize,
                 y: 0
@@ -180,8 +166,13 @@ struct GameIconView: View {
         from points: [[CGFloat]]
     ) -> Path? {
 
-        let coordinates = points.compactMap {
-            point -> CGPoint? in
+        guard points.count >= 3 else {
+            return nil
+        }
+
+        var path = Path()
+
+        for (index, point) in points.enumerated() {
 
             guard point.count == 2,
                 point[0].isFinite,
@@ -191,26 +182,19 @@ struct GameIconView: View {
                 return nil
             }
 
-            return CGPoint(
+            let coordinate = CGPoint(
                 x: point[0],
                 y: point[1]
             )
-        }
 
-        guard coordinates.count >= 3,
-            let first = coordinates.first
-        else {
+            if index == 0 {
 
-            return nil
-        }
+                path.move(to: coordinate)
 
-        var path = Path()
+            } else {
 
-        path.move(to: first)
-
-        for point in coordinates.dropFirst() {
-
-            path.addLine(to: point)
+                path.addLine(to: coordinate)
+            }
         }
 
         path.closeSubpath()
@@ -222,25 +206,7 @@ struct GameIconView: View {
 
     private var missingIcon: some View {
 
-        Canvas { context, size in
-
-            let unit =
-                min(
-                    size.width,
-                    size.height
-                ) / Self.canvasSize
-
-            var ctx = context
-
-            ctx.translateBy(
-                x: (size.width - 64 * unit) / 2,
-                y: (size.height - 64 * unit) / 2
-            )
-
-            ctx.scaleBy(
-                x: unit,
-                y: unit
-            )
+        normalizedCanvas { context in
 
             let border = Path(
                 roundedRect: CGRect(
@@ -252,31 +218,32 @@ struct GameIconView: View {
                 cornerRadius: 8
             )
 
-            ctx.stroke(
+            context.stroke(
                 border,
                 with: .color(.gray.opacity(0.4)),
                 lineWidth: 3
             )
 
-            var cross = Path()
+            let cross = Path { path in
 
-            cross.move(
-                to: CGPoint(x: 21, y: 21)
-            )
+                path.move(
+                    to: CGPoint(x: 21, y: 21)
+                )
 
-            cross.addLine(
-                to: CGPoint(x: 43, y: 43)
-            )
+                path.addLine(
+                    to: CGPoint(x: 43, y: 43)
+                )
 
-            cross.move(
-                to: CGPoint(x: 43, y: 21)
-            )
+                path.move(
+                    to: CGPoint(x: 43, y: 21)
+                )
 
-            cross.addLine(
-                to: CGPoint(x: 21, y: 43)
-            )
+                path.addLine(
+                    to: CGPoint(x: 21, y: 43)
+                )
+            }
 
-            ctx.stroke(
+            context.stroke(
                 cross,
                 with: .color(.gray),
                 style: StrokeStyle(
@@ -288,9 +255,25 @@ struct GameIconView: View {
     }
 }
 
-// MARK: - Preview
+// MARK: - Hypercar Icon
 
-#Preview {
+private struct HypercarIconContent: View {
+
+    @AppStorage(GameStorageKey.selectedCar)
+    private var selectedCar = "striker"
+
+    var body: some View {
+
+        HypercarPreview(
+            car: Hypercar.find(selectedCar)
+        )
+        .padding(3)
+    }
+}
+
+// MARK: - Catalog Preview
+
+#Preview("Icon Catalog") {
 
     ScrollView {
 
@@ -298,7 +281,7 @@ struct GameIconView: View {
             columns: [
                 GridItem(.adaptive(minimum: 80))
             ],
-            spacing: 24
+            spacing: 20
         ) {
 
             ForEach(GameIcon.catalog) { icon in
@@ -306,7 +289,7 @@ struct GameIconView: View {
                 VStack(spacing: 8) {
 
                     GameIconView(id: icon.id)
-                        .frame(width: 48, height: 48)
+                        .frame(width: 40, height: 40)
 
                     Text(icon.id)
                         .font(.caption2)
@@ -316,25 +299,66 @@ struct GameIconView: View {
                 }
             }
         }
-        .padding(24)
+        .padding()
     }
+    .background(Color.black.ignoresSafeArea())
+    .preferredColorScheme(.dark)
+}
+
+// MARK: - Size Preview
+
+#Preview("Icon Sizes") {
+
+    HStack(spacing: 20) {
+
+        ForEach([16, 24, 32, 48, 64], id: \.self) { size in
+
+            VStack(spacing: 8) {
+
+                GameIconView(id: "play")
+                    .frame(
+                        width: CGFloat(size),
+                        height: CGFloat(size)
+                    )
+
+                Text("\(size) pt")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+    .padding()
     .background(.black)
     .preferredColorScheme(.dark)
 }
 
-#Preview {
+// MARK: - Gradient Preview
+
+#Preview("Icon Colors") {
 
     HStack(spacing: 24) {
 
         GameIconView(id: "play")
 
-        GameIconView(id: "garage")
+        GameIconView(
+            id: "play",
+            gradientColors: [.white]
+        )
 
-        GameIconView(id: "records")
+        GameIconView(
+            id: "play",
+            gradientColors: [.red, .orange]
+        )
 
-        GameIconView(id: "settings")
+        GameIconView(
+            id: "play",
+            gradientColors: [.purple, .blue]
+        )
+
+        GameIconView(id: "unknown_icon")
     }
     .frame(height: 48)
     .padding()
     .background(.black)
+    .preferredColorScheme(.dark)
 }

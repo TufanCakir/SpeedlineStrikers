@@ -20,6 +20,20 @@ struct HypercarStudioView: View {
     private var equippedCar = "striker"
 
     // MARK: - Studio State
+    
+    @State private var showCarSelector = false
+    @State private var showBackgroundSelector = false
+    @State private var showFormatSelector = false
+    @State private var showOverlayControls = false
+
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+
+    private var activeOverlayCount: Int {
+        [showLogo, showName, showStats]
+            .filter { $0 }
+            .count
+    }
 
     @State private var showBrandStudio = false
     @State private var selectedCarID = "striker"
@@ -138,7 +152,7 @@ struct HypercarStudioView: View {
 
     var body: some View {
 
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
 
             GameHeader(
                 title: "STUDIO",
@@ -149,49 +163,46 @@ struct HypercarStudioView: View {
 
             ScrollView {
 
-                VStack(spacing: 14) {
+                VStack(spacing: 12) {
 
                     previewView
 
-                    carSelection
+                    sectionDivider
+
+                    VStack(spacing: 0) {
+
+                        carSelection
+
+                        backgroundSelection
+
+                        formatSelection
+
+                        overlayControls
+                    }
+
+                    sectionDivider
 
                     transformControls
-
-                    backgroundSelection
-
-                    formatSelection
-
-                    overlayControls
-
-                    exportControls
                 }
-                .disabled(isExporting)
             }
             .scrollIndicators(.hidden)
+            .disabled(isExporting)
+
+            exportControls
 
             GameFooter()
         }
-        .padding(16)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
         .foregroundStyle(Color.appWhite)
-        .background(Color.black)
+        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .tint(.appBlue)
         .onAppear {
 
-            if availableCars.contains(
-                where: { $0.id == equippedCar }
-            ) {
-
-                selectedCarID = equippedCar
-
-            } else {
-
-                selectedCarID =
-                    availableCars.first?.id ?? "striker"
+            selectedCarID = availableCars.contains {
+                $0.id == equippedCar
             }
+            ? equippedCar
+            : availableCars.first?.id ?? "striker"
         }
         .onChange(of: exportConfiguration) {
 
@@ -206,10 +217,7 @@ struct HypercarStudioView: View {
             .presentationDragIndicator(.visible)
             .preferredColorScheme(.dark)
         }
-        .alert(
-            "STUDIO",
-            isPresented: $showAlert
-        ) {
+        .alert("STUDIO", isPresented: $showAlert) {
 
             Button("OK", role: .cancel) {}
 
@@ -223,31 +231,20 @@ struct HypercarStudioView: View {
 
     private var studioNavigation: some View {
 
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
 
                 GameIconView(id: "garage")
-                    .frame(width: 30, height: 30)
+                    .frame(width: 24, height: 24)
 
                 Text("HYPERCAR")
-                    .font(.caption.bold())
+                    .font(.subheadline.weight(.black))
                     .italic()
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(
-                Color.appBlue.opacity(0.20),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-            .overlay {
+            .foregroundStyle(Color.appBlue)
 
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(
-                        Color.appBlue,
-                        lineWidth: 1.5
-                    )
-            }
+            Spacer()
 
             Button {
 
@@ -255,32 +252,21 @@ struct HypercarStudioView: View {
 
             } label: {
 
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
 
                     BrandLogoShape()
-                        .fill(
-                            LinearGradient(
-                                colors: Color.appGradientColors,
-                                startPoint: .bottomLeading,
-                                endPoint: .topTrailing
-                            )
-                        )
-                        .frame(width: 30, height: 30)
+                        .fill(brandGradient)
+                        .frame(width: 24, height: 24)
 
                     Text("BRAND")
-                        .font(.caption.bold())
+                        .font(.subheadline.weight(.heavy))
                         .italic()
 
                     Image(systemName: "chevron.right")
                         .font(.caption2.bold())
-                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(
-                    Color.white.opacity(0.06),
-                    in: RoundedRectangle(cornerRadius: 12)
-                )
+                .foregroundStyle(.white)
+                .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             .disabled(isExporting)
@@ -311,7 +297,7 @@ struct HypercarStudioView: View {
 
     private var previewView: some View {
 
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
 
             HStack {
 
@@ -336,11 +322,7 @@ struct HypercarStudioView: View {
                             ? Color.appBlue
                             : Color.secondary
                     )
-                    .frame(width: 36, height: 36)
-                    .background(
-                        Color.white.opacity(0.06),
-                        in: RoundedRectangle(cornerRadius: 8)
-                    )
+                    .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
@@ -359,22 +341,20 @@ struct HypercarStudioView: View {
 
                     GeometryReader { geometry in
 
-                        previewCanvas(
-                            size: geometry.size
-                        )
+                        previewCanvas(size: geometry.size)
                     }
                 }
-                .clipShape(
-                    RoundedRectangle(cornerRadius: 12)
-                )
+                .clipped()
                 .overlay {
 
-                    RoundedRectangle(cornerRadius: 12)
+                    Rectangle()
                         .strokeBorder(
-                            Color.white.opacity(0.15)
+                            Color.white.opacity(0.15),
+                            lineWidth: 1
                         )
                         .allowsHitTesting(false)
                 }
+                .frame(maxWidth: 420)
 
             HStack {
 
@@ -384,21 +364,46 @@ struct HypercarStudioView: View {
 
                 Text(
                     studioBackground.type == .transparent
-                        ? "PNG • ALPHA"
+                        ? "PNG · ALPHA"
                         : "PNG"
                 )
             }
             .font(.caption2.monospaced())
             .foregroundStyle(.secondary)
-
-            Text(
-                gesturesEnabled
-                    ? "Drag, pinch or rotate to customize."
-                    : "Preview locked. Use sliders to customize."
-            )
-            .font(.caption2)
-            .foregroundStyle(.secondary)
         }
+    }
+    
+    
+    private func selectionRow(
+        _ title: String,
+        value: String,
+        icon: String
+    ) -> some View {
+
+        HStack(spacing: 12) {
+
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.appBlue)
+                .frame(width: 24)
+
+            Text(title)
+                .font(.caption.weight(.heavy))
+
+            Spacer(minLength: 8)
+
+            Text(value)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.appBlue)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            Image(systemName: "chevron.down")
+                .font(.caption2.bold())
+                .foregroundStyle(Color.appBlue)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     private func previewCanvas(
@@ -561,68 +566,89 @@ struct HypercarStudioView: View {
 
     private var carSelection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        Button {
 
-            HStack {
+            showCarSelector = true
 
-                sectionTitle("HYPERCAR")
+        } label: {
 
-                Spacer()
+            selectionRow(
+                "HYPERCAR",
+                value: selectedCar.name.uppercased(),
+                icon: "car.side"
+            )
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showCarSelector) {
 
-                Text("\(availableCars.count) OWNED")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
-            }
+            VStack(alignment: .leading, spacing: 8) {
 
-            ScrollView(.horizontal) {
+                sectionTitle("SELECT HYPERCAR")
+                    .padding(.horizontal)
+                    .padding(.top)
 
-                HStack(spacing: 10) {
+                List {
 
                     ForEach(availableCars) { car in
 
                         Button {
 
                             selectedCarID = car.id
+                            showCarSelector = false
 
                         } label: {
 
-                            VStack(spacing: 10) {
+                            HStack(spacing: 12) {
 
                                 HypercarPreview(car: car)
-                                    .frame(
-                                        width: 44,
-                                        height: 74
-                                    )
+                                    .frame(width: 28, height: 44)
 
-                                Text(car.name.uppercased())
-                                    .font(.caption2.bold())
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
+                                VStack(alignment: .leading, spacing: 4) {
 
-                                Text(car.rarity.uppercased())
-                                    .font(
-                                        .system(
-                                            size: 8,
-                                            weight: .bold,
-                                            design: .monospaced
-                                        )
-                                    )
-                                    .foregroundStyle(car.color)
+                                    Text(car.name.uppercased())
+                                        .font(.subheadline.weight(.heavy))
+                                        .italic()
+
+                                    Text(car.rarity)
+                                        .font(.caption2.bold())
+                                        .foregroundStyle(car.color)
+                                }
+
+                                Spacer()
+
+                                if selectedCar.id == car.id {
+
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.appBlue)
+                                }
                             }
-                            .frame(width: 108)
-                            .padding(.vertical, 8)
-                            .background {
-
-                                selectionBackground(
-                                    selected: selectedCar.id == car.id
-                                )
-                            }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(
+                            selectedCar.id == car.id
+                                ? .isSelected
+                                : []
+                        )
                     }
                 }
+                .listStyle(.plain)
             }
-            .scrollIndicators(.hidden)
+            .frame(width: 280, height: 340)
+            .presentationCompactAdaptation(.popover)
+            .preferredColorScheme(.dark)
+        }
+    }
+    
+    private func resetTransform() {
+        withAnimation(
+            reduceMotion
+                ? nil
+                : .easeInOut(duration: 0.2)
+        ) {
+            rotation = 0
+            zoom = 1
+            position = .zero
         }
     }
 
@@ -630,9 +656,30 @@ struct HypercarStudioView: View {
 
     private var transformControls: some View {
 
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 10) {
 
-            sectionTitle("TRANSFORM")
+            HStack {
+
+                sectionTitle("TRANSFORM")
+
+                Spacer()
+
+                Button {
+
+                    resetTransform()
+
+                } label: {
+
+                    Label(
+                        "RESET",
+                        systemImage: "arrow.counterclockwise"
+                    )
+                    .font(.caption2.bold())
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.appBlue)
+            }
 
             HStack {
 
@@ -642,6 +689,7 @@ struct HypercarStudioView: View {
 
                 Text("\(Int(rotation))°")
                     .monospacedDigit()
+                    .foregroundStyle(Color.appBlue)
             }
 
             Slider(
@@ -649,34 +697,23 @@ struct HypercarStudioView: View {
                 in: 0...360,
                 step: 1
             )
-            .tint(Color.appBlue)
+            .accessibilityLabel("Rotation")
 
-            HStack(spacing: 8) {
+            ControlGroup {
 
                 ForEach([0, 90, 180, 270], id: \.self) { angle in
 
-                    Button {
+                    Button("\(angle)°") {
 
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withAnimation(
+                            reduceMotion
+                                ? nil
+                                : .easeInOut(duration: 0.2)
+                        ) {
 
                             rotation = Double(angle)
                         }
-
-                    } label: {
-
-                        Text("\(angle)°")
-                            .font(.caption.bold())
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background {
-
-                                selectionBackground(
-                                    selected: normalizedRotation(rotation)
-                                        == Double(angle)
-                                )
-                            }
                     }
-                    .buttonStyle(.plain)
                 }
             }
 
@@ -688,6 +725,7 @@ struct HypercarStudioView: View {
 
                 Text("\(Int(zoom * 100))%")
                     .monospacedDigit()
+                    .foregroundStyle(Color.appBlue)
             }
 
             Slider(
@@ -695,138 +733,120 @@ struct HypercarStudioView: View {
                 in: 0.25...3,
                 step: 0.01
             )
-            .tint(Color.appBlue)
+            .accessibilityLabel("Zoom")
 
-            HStack(spacing: 10) {
+            Button {
 
-                Button {
+                withAnimation(
+                    reduceMotion
+                        ? nil
+                        : .easeInOut(duration: 0.2)
+                ) {
 
-                    withAnimation(.easeInOut(duration: 0.2)) {
-
-                        position = .zero
-                    }
-
-                } label: {
-
-                    controlLabel(
-                        "CENTER",
-                        icon: "scope"
-                    )
+                    position = .zero
                 }
-                .buttonStyle(.plain)
 
-                Button {
+            } label: {
 
-                    resetTransform()
-
-                } label: {
-
-                    controlLabel(
-                        "RESET",
-                        icon: "arrow.counterclockwise"
-                    )
-                }
-                .buttonStyle(.plain)
+                Label("CENTER", systemImage: "scope")
+                    .font(.caption.weight(.heavy))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 36)
             }
+            .buttonStyle(.bordered)
         }
         .font(.subheadline)
-        .padding(16)
-        .background {
-
-            panelBackground
-        }
-    }
-
-    private func resetTransform() {
-
-        withAnimation(.easeInOut(duration: 0.2)) {
-
-            rotation = 0
-            zoom = 1
-            position = .zero
-        }
-    }
-
-    private func controlLabel(
-        _ title: String,
-        icon: String
-    ) -> some View {
-
-        HStack(spacing: 8) {
-
-            Image(systemName: icon)
-
-            Text(title)
-        }
-        .font(.caption.bold())
-        .frame(maxWidth: .infinity)
-        .padding(12)
-        .background(
-            Color.white.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 8)
-        )
+        .tint(.appBlue)
     }
 
     // MARK: - Background Selection
 
     private var backgroundSelection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        Button {
 
-            sectionTitle("BACKGROUND")
+            showBackgroundSelector = true
 
-            ScrollView(.horizontal) {
+        } label: {
 
-                HStack(spacing: 12) {
+            selectionRow(
+                "BACKGROUND",
+                value: studioBackground.name.uppercased(),
+                icon: "paintpalette"
+            )
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showBackgroundSelector) {
 
-                    ForEach(StudioBackground.catalog) { item in
+            VStack(alignment: .leading, spacing: 12) {
 
-                        Button {
+                sectionTitle("SELECT BACKGROUND")
 
-                            selectedBackgroundID = item.id
+                ScrollView {
 
-                        } label: {
+                    LazyVGrid(
+                        columns: [
+                            GridItem(.adaptive(minimum: 72))
+                        ],
+                        spacing: 12
+                    ) {
 
-                            VStack(spacing: 8) {
+                        ForEach(StudioBackground.catalog) { item in
 
-                                ZStack {
+                            Button {
 
-                                    if item.type == .transparent {
+                                selectedBackgroundID = item.id
+                                showBackgroundSelector = false
 
-                                        checkerboard
+                            } label: {
+
+                                VStack(spacing: 6) {
+
+                                    ZStack {
+
+                                        if item.type == .transparent {
+                                            checkerboard
+                                        }
+
+                                        StudioBackgroundView(
+                                            background: item
+                                        )
+                                    }
+                                    .aspectRatio(1, contentMode: .fit)
+                                    .clipShape(
+                                        RoundedRectangle(cornerRadius: 6)
+                                    )
+                                    .overlay {
+
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .strokeBorder(
+                                                selectedBackgroundID == item.id
+                                                    ? Color.appBlue
+                                                    : Color.white.opacity(0.15),
+                                                lineWidth: 2
+                                            )
                                     }
 
-                                    StudioBackgroundView(
-                                        background: item
-                                    )
+                                    Text(item.name)
+                                        .font(.caption2)
+                                        .lineLimit(1)
                                 }
-                                .frame(width: 64, height: 64)
-                                .clipShape(
-                                    RoundedRectangle(cornerRadius: 10)
-                                )
-                                .overlay {
-
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .strokeBorder(
-                                            selectedBackgroundID == item.id
-                                                ? Color.appBlue
-                                                : Color.white.opacity(0.15),
-                                            lineWidth: 2
-                                        )
-                                }
-
-                                Text(item.name)
-                                    .font(.caption2)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
                             }
-                            .frame(width: 80)
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(
+                                selectedBackgroundID == item.id
+                                    ? .isSelected
+                                    : []
+                            )
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
+            .padding(16)
+            .frame(width: 280, height: 300)
+            .presentationCompactAdaptation(.popover)
+            .preferredColorScheme(.dark)
         }
     }
 
@@ -834,77 +854,85 @@ struct HypercarStudioView: View {
 
     private var formatSelection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        Button {
 
-            sectionTitle("EXPORT FORMAT")
+            showFormatSelector = true
 
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible()),
-                ],
-                spacing: 10
-            ) {
+        } label: {
 
-                ForEach(StudioExportPreset.catalog) { item in
+            selectionRow(
+                "FORMAT",
+                value: preset.name.uppercased(),
+                icon: "aspectratio"
+            )
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showFormatSelector) {
 
-                    Button {
+            VStack(alignment: .leading, spacing: 8) {
 
-                        selectedPresetID = item.id
+                sectionTitle("EXPORT FORMAT")
+                    .padding(.horizontal)
+                    .padding(.top)
 
-                    } label: {
+                List {
 
-                        HStack(spacing: 12) {
+                    ForEach(StudioExportPreset.catalog) { item in
 
-                            RoundedRectangle(cornerRadius: 3)
-                                .strokeBorder(
-                                    selectedPresetID == item.id
-                                        ? Color.appBlue
-                                        : Color.secondary,
-                                    lineWidth: 2
-                                )
-                                .aspectRatio(
-                                    item.aspectRatio,
-                                    contentMode: .fit
-                                )
-                                .frame(width: 30, height: 30)
+                        Button {
 
-                            VStack(
-                                alignment: .leading,
-                                spacing: 5
-                            ) {
+                            selectedPresetID = item.id
+                            showFormatSelector = false
 
-                                Text(item.name)
-                                    .font(.caption.bold())
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
+                        } label: {
 
-                                Text(item.resolution)
-                                    .font(
-                                        .system(
-                                            size: 9,
-                                            design: .monospaced
-                                        )
+                            HStack(spacing: 12) {
+
+                                Rectangle()
+                                    .strokeBorder(
+                                        Color.appBlue,
+                                        lineWidth: 2
                                     )
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
+                                    .aspectRatio(
+                                        item.aspectRatio,
+                                        contentMode: .fit
+                                    )
+                                    .frame(width: 26, height: 26)
+
+                                VStack(alignment: .leading, spacing: 4) {
+
+                                    Text(item.name.uppercased())
+                                        .font(.caption.weight(.heavy))
+
+                                    Text(item.resolution)
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Spacer()
+
+                                if selectedPresetID == item.id {
+
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.appBlue)
+                                }
                             }
-
-                            Spacer(minLength: 0)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
-                        .padding(12)
-                        .frame(maxWidth: .infinity)
-                        .background {
-
-                            selectionBackground(
-                                selected: selectedPresetID == item.id
-                            )
-                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(
+                            selectedPresetID == item.id
+                                ? .isSelected
+                                : []
+                        )
                     }
-                    .buttonStyle(.plain)
                 }
+                .listStyle(.plain)
             }
+            .frame(width: 280, height: 300)
+            .presentationCompactAdaptation(.popover)
+            .preferredColorScheme(.dark)
         }
     }
 
@@ -912,53 +940,57 @@ struct HypercarStudioView: View {
 
     private var overlayControls: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        Button {
 
-            sectionTitle("OVERLAYS")
+            showOverlayControls = true
 
-            VStack(spacing: 16) {
+        } label: {
 
-                Toggle(
-                    "Game Logo",
-                    isOn: $showLogo
-                )
+            selectionRow(
+                "OVERLAYS",
+                value: "\(activeOverlayCount) ACTIVE",
+                icon: "square.3.layers.3d"
+            )
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showOverlayControls) {
+
+            VStack(alignment: .leading, spacing: 12) {
+
+                sectionTitle("OVERLAYS")
+
+                Toggle("Game Logo", isOn: $showLogo)
+
+                Toggle("Hypercar Name", isOn: $showName)
+
+                Toggle("Hypercar Stats", isOn: $showStats)
 
                 Divider()
 
-                Toggle(
-                    "Hypercar Name",
-                    isOn: $showName
-                )
+                Button {
 
-                Divider()
+                    showLogo = false
+                    showName = false
+                    showStats = false
 
-                Toggle(
-                    "Hypercar Stats",
-                    isOn: $showStats
-                )
+                } label: {
+
+                    Label(
+                        "HIDE ALL",
+                        systemImage: "eye.slash"
+                    )
+                    .font(.caption.weight(.heavy))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.bordered)
             }
             .font(.subheadline)
-            .tint(Color.appBlue)
+            .tint(.appBlue)
             .padding(16)
-            .background {
-
-                panelBackground
-            }
-
-            Button {
-
-                showLogo = false
-                showName = false
-                showStats = false
-
-            } label: {
-
-                controlLabel(
-                    "HIDE ALL OVERLAYS",
-                    icon: "eye.slash"
-                )
-            }
-            .buttonStyle(.plain)
+            .frame(width: 260)
+            .presentationCompactAdaptation(.popover)
+            .preferredColorScheme(.dark)
         }
     }
 
@@ -966,105 +998,120 @@ struct HypercarStudioView: View {
 
     private var exportControls: some View {
 
-        VStack(spacing: 12) {
-
-            sectionTitle("EXPORT")
+        VStack(spacing: 8) {
 
             if invalidAppIcon {
 
-                HStack(spacing: 10) {
-
-                    Image(systemName: "exclamationmark.triangle")
-
-                    Text(
-                        "App icons require an opaque background."
-                    )
-                    .font(.caption)
-                }
-                .foregroundStyle(Color.orange)
-                .frame(
-                    maxWidth: .infinity,
-                    alignment: .leading
+                Label(
+                    "App icons require an opaque background.",
+                    systemImage: "exclamationmark.triangle"
                 )
-                .padding(12)
-                .background(
-                    Color.orange.opacity(0.08),
-                    in: RoundedRectangle(cornerRadius: 10)
-                )
+                .font(.caption2)
+                .foregroundStyle(.orange)
             }
 
-            Button {
-
-                exportToPhotos()
-
-            } label: {
-
-                HStack(spacing: 12) {
-
-                    if isExporting {
-
-                        ProgressView()
-                            .tint(Color.appWhite)
-
-                    } else {
-
-                        GameIconView(id: "studio_export")
-                            .frame(width: 24, height: 24)
-                    }
-
-                    Text(
-                        isExporting
-                            ? "EXPORTING..."
-                            : "EXPORT TO PHOTOS"
-                    )
-                    .font(.subheadline.bold())
-                    .italic()
-                }
-                .frame(maxWidth: .infinity)
-                .padding(18)
-                .background(
-                    Color.appBlue,
-                    in: RoundedRectangle(cornerRadius: 12)
-                )
-            }
-            .buttonStyle(.plain)
-            .disabled(!canExport)
-            .opacity(canExport ? 1 : 0.5)
-
-            if let shareURL {
-
-                ShareLink(item: shareURL) {
-
-                    controlLabel(
-                        "SHARE PNG",
-                        icon: "square.and.arrow.up"
-                    )
-                }
-                .buttonStyle(.plain)
-                .disabled(!canExport)
-
-            } else {
+            HStack(spacing: 8) {
 
                 Button {
 
-                    prepareShare()
+                    exportToPhotos()
 
                 } label: {
 
-                    controlLabel(
-                        "PREPARE SHARE",
-                        icon: "square.and.arrow.up"
-                    )
+                    HStack(spacing: 8) {
+
+                        if isExporting {
+
+                            ProgressView()
+                                .tint(.white)
+
+                        } else {
+
+                            GameIconView(id: "studio_export")
+                                .frame(width: 20, height: 20)
+                        }
+
+                        Text(
+                            isExporting
+                                ? "EXPORTING..."
+                                : "SAVE PNG"
+                        )
+                        .font(.subheadline.weight(.heavy))
+                        .italic()
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderedProminent)
                 .disabled(!canExport)
-                .opacity(canExport ? 1 : 0.5)
+
+                if let shareURL {
+
+                    ShareLink(item: shareURL) {
+
+                        Image(systemName: "square.and.arrow.up")
+                            .frame(width: 36, height: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!canExport)
+                    .accessibilityLabel("Share PNG")
+
+                } else {
+
+                    Button {
+
+                        prepareShare()
+
+                    } label: {
+
+                        Image(systemName: "doc.badge.plus")
+                            .frame(width: 36, height: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!canExport)
+                    .accessibilityLabel("Prepare PNG for sharing")
+                }
             }
 
-            Text("PNG • \(preset.resolution)")
+            Text("PNG · \(preset.resolution)")
                 .font(.caption2.monospaced())
                 .foregroundStyle(.secondary)
         }
+    }
+    
+    private var brandGradient: LinearGradient {
+
+        LinearGradient(
+            colors: Color.appGradientColors,
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
+    private var sectionDivider: some View {
+
+        Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.appBlue,
+                        Color.white.opacity(0.15),
+                        Color.clear
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .frame(height: 1)
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+
+        Text(title)
+            .font(.caption2.weight(.heavy))
+            .tracking(3)
+            .foregroundStyle(brandGradient)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Render
@@ -1137,63 +1184,6 @@ struct HypercarStudioView: View {
             alertMessage = error.localizedDescription
             showAlert = true
         }
-    }
-
-    // MARK: - Shared Appearance
-
-    private var panelBackground: some View {
-
-        RoundedRectangle(cornerRadius: 12)
-            .fill(Color.white.opacity(0.04))
-            .overlay {
-
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(
-                        Color.white.opacity(0.08)
-                    )
-            }
-    }
-
-    private func selectionBackground(
-        selected: Bool
-    ) -> some View {
-
-        RoundedRectangle(cornerRadius: 10)
-            .fill(
-                selected
-                    ? Color.appBlue.opacity(0.15)
-                    : Color.white.opacity(0.06)
-            )
-            .overlay {
-
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        selected
-                            ? Color.appBlue
-                            : Color.white.opacity(0.06),
-                        lineWidth: selected ? 1.5 : 1
-                    )
-            }
-    }
-
-    private func sectionTitle(
-        _ title: String
-    ) -> some View {
-
-        Text(title)
-            .font(.caption.bold())
-            .tracking(3)
-            .foregroundStyle(
-                LinearGradient(
-                    colors: Color.appGradientColors,
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .frame(
-                maxWidth: .infinity,
-                alignment: .leading
-            )
     }
 }
 

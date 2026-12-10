@@ -15,6 +15,8 @@ struct RecordsView: View {
 
     @State private var selectedTab: RecordTab = .overview
 
+    // MARK: - Tabs
+
     enum RecordTab: String, CaseIterable, Identifiable {
 
         case overview = "Overview"
@@ -24,127 +26,86 @@ struct RecordsView: View {
         var id: String { rawValue }
     }
 
+    // MARK: - Body
+
     var body: some View {
 
         VStack(spacing: 12) {
 
             GameHeader(
                 title: "RECORDS",
-                showCredits: true,
                 onBack: onBack
             )
-
-            titleView
 
             tabBar
 
             ScrollView {
 
-                Group {
-
-                    switch selectedTab {
-
-                    case .overview:
-                        RecordOverviewView()
-
-                    case .modes:
-                        RecordModesView()
-
-                    case .history:
-                        RecordHistoryView()
-                    }
-                }
-                .frame(maxWidth: .infinity)
+                tabContent
+                    .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
+            .id(selectedTab)
 
             if let error = manager.storageError {
 
-                Text("Storage error: \(error)")
-                    .font(.caption)
-                    .foregroundStyle(.red)
+                Label(
+                    "Storage error: \(error)",
+                    systemImage: "exclamationmark.triangle"
+                )
+                .font(.caption)
+                .foregroundStyle(.red)
             }
 
             GameFooter()
         }
-        .padding(16)
         .foregroundStyle(.white)
-        .background(.black)
+        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .tint(.appBlue)
     }
 
-    // MARK: - Title
-
-    private var titleView: some View {
-
-        VStack(spacing: 8) {
-
-            GameIconView(id: "records")
-                .frame(width: 28, height: 28)
-
-            Text("DRIVER RECORDS")
-                .font(.headline.weight(.black))
-                .italic()
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: Color.appGradientColors,
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-
-            Text("YOUR RACING LEGACY")
-                .font(.caption2.monospaced())
-                .tracking(3)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    // MARK: - Tabs
+    // MARK: - Tab Bar
 
     private var tabBar: some View {
 
-        HStack(spacing: 8) {
+        Picker("Records", selection: $selectedTab) {
 
             ForEach(RecordTab.allCases) { tab in
 
-                Button {
-
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        selectedTab = tab
-                    }
-
-                } label: {
-
-                    Text(tab.rawValue.uppercased())
-                        .font(.caption.bold())
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 44)
-                        .background(
-                            selectedTab == tab
-                                ? Color.appBlue.opacity(0.35)
-                                : Color.white.opacity(0.06),
-                            in: RoundedRectangle(cornerRadius: 10)
-                        )
-                        .overlay {
-
-                            RoundedRectangle(cornerRadius: 10)
-                                .strokeBorder(
-                                    selectedTab == tab
-                                        ? Color.appBlue
-                                        : Color.clear
-                                )
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(
-                    selectedTab == tab ? .isSelected : []
-                )
+                Text(tab.rawValue)
+                    .tag(tab)
             }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityLabel("Record category")
+    }
+
+    // MARK: - Tab Content
+
+    @ViewBuilder
+    private var tabContent: some View {
+
+        switch selectedTab {
+
+        case .overview:
+            RecordOverviewView()
+
+        case .modes:
+            RecordModesView()
+
+        case .history:
+            RecordHistoryView()
         }
     }
 }
 
-#Preview {
-    RecordsView {}
+// MARK: - Preview
+
+#Preview("Records") {
+
+    RecordsView {
+        print("Back")
+    }
+    .preferredColorScheme(.dark)
 }

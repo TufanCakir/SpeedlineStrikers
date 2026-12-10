@@ -12,170 +12,191 @@ struct SettingRow: View {
 
     let setting: SettingDefinition
 
-    @ObservedObject private var settings = GameSettings.shared
+    @ObservedObject
+    private var settings = GameSettings.shared
+
+    // MARK: - Body
 
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 8) {
-
-            HStack(spacing: 12) {
-
-                GameIconView(id: setting.icon)
-                    .frame(width: 26, height: 26)
-
-                Text(setting.title)
-                    .font(.subheadline.weight(.semibold))
-
-                Spacer()
-
-                if setting.type == .toggle {
-
-                    toggleControl
-                }
-
-                if setting.type == .slider {
-
-                    Text(
-                        "\(Int(settings.double(setting.id) * 100))%"
-                    )
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                }
-            }
+        Group {
 
             switch setting.type {
 
             case .toggle:
-
-                EmptyView()
+                toggleControl
 
             case .slider:
-
                 sliderControl
 
             case .picker:
-
                 pickerControl
             }
-
         }
-        .padding(10)
+        .tint(.appBlue)
+        .frame(minHeight: 44)
+    }
+
+    // MARK: - Setting Label
+
+    private var settingLabel: some View {
+
+        HStack(spacing: 12) {
+
+            GameIconView(id: setting.icon)
+                .frame(width: 24, height: 24)
+
+            Text(setting.title)
+                .font(.subheadline.weight(.semibold))
+        }
+    }
+
+    // MARK: - Bindings
+
+    private var toggleBinding: Binding<Bool> {
+
+        Binding(
+            get: {
+                settings.bool(setting.id)
+            },
+            set: {
+                settings.set($0, for: setting.id)
+            }
+        )
+    }
+
+    private var sliderBinding: Binding<Double> {
+
+        Binding(
+            get: {
+                let value = settings.double(setting.id)
+
+                return value.isFinite
+                    ? min(max(value, 0), 1)
+                    : 0
+            },
+            set: {
+                settings.set($0, for: setting.id)
+            }
+        )
+    }
+
+    private var pickerBinding: Binding<String> {
+
+        Binding(
+            get: {
+                settings.string(setting.id)
+            },
+            set: {
+                settings.set($0, for: setting.id)
+            }
+        )
     }
 
     // MARK: - Toggle
 
     private var toggleControl: some View {
 
-        Toggle(
-            setting.title,
-            isOn: Binding(
-                get: {
-                    settings.bool(setting.id)
-                },
-                set: {
-                    settings.set($0, for: setting.id)
-                }
-            )
-        )
-        .labelsHidden()
-        .tint(.appBlue)
+        Toggle(isOn: toggleBinding) {
+
+            settingLabel
+        }
     }
 
     // MARK: - Slider
 
     private var sliderControl: some View {
 
-        Slider(
-            value: Binding(
-                get: {
-                    settings.double(setting.id)
-                },
-                set: {
-                    settings.set($0, for: setting.id)
-                }
-            ),
-            in: 0...1,
-            step: 0.05
-        )
-        .tint(.appBlue)
-        .accessibilityLabel(setting.title)
+        VStack(alignment: .leading, spacing: 8) {
+
+            HStack {
+
+                settingLabel
+
+                Spacer()
+
+                Text(
+                    sliderBinding.wrappedValue.formatted(
+                        .percent.precision(
+                            .fractionLength(0)
+                        )
+                    )
+                )
+                .font(.caption.weight(.heavy))
+                .monospacedDigit()
+                .foregroundStyle(Color.appBlue)
+                .accessibilityHidden(true)
+            }
+
+            Slider(
+                value: sliderBinding,
+                in: 0...1,
+                step: 0.05
+            )
+            .accessibilityLabel(setting.title)
+        }
     }
 
-    // MARK: - Picker
+    // MARK: - Available Options
 
     private var availableOptions: [SettingOption] {
 
         let options = setting.options ?? []
 
-        if setting.id == "frameRate" {
-
-            return options.filter { option in
-
-                guard let fps = Int(option.id) else {
-                    return false
-                }
-
-                return fps <= UIScreen.main.maximumFramesPerSecond
-            }
+        guard setting.id == "frameRate" else {
+            return options
         }
 
-        return options
+        return options.filter { option in
+
+            guard let fps = Int(option.id) else {
+                return false
+            }
+
+            return fps <= UIScreen.main.maximumFramesPerSecond
+        }
     }
+
+    // MARK: - Picker
 
     private var pickerControl: some View {
 
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
 
-            ForEach(availableOptions) { option in
+            settingLabel
 
-                optionButton(option)
+            if availableOptions.isEmpty {
+
+                Text("NO OPTIONS AVAILABLE")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(.secondary)
+
+            } else if availableOptions.count <= 3 {
+
+                nativePicker
+                    .pickerStyle(.segmented)
+
+            } else {
+
+                nativePicker
+                    .pickerStyle(.menu)
             }
         }
     }
 
-    private func optionButton(
-        _ option: SettingOption
-    ) -> some View {
+    private var nativePicker: some View {
 
-        let selected =
-            settings.string(setting.id) == option.id
+        Picker(
+            setting.title,
+            selection: pickerBinding
+        ) {
 
-        return Button {
+            ForEach(availableOptions) { option in
 
-            withAnimation(.easeInOut(duration: 0.15)) {
-
-                settings.set(option.id, for: setting.id)
+                Text(option.title)
+                    .tag(option.id)
             }
-
-        } label: {
-
-            Text(option.title)
-                .font(.caption.bold())
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .foregroundStyle(
-                    selected ? .white : .secondary
-                )
-                .background(
-                    selected
-                        ? Color.appBlue.opacity(0.35)
-                        : Color.white.opacity(0.04),
-                    in: RoundedRectangle(cornerRadius: 8)
-                )
-                .overlay {
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(
-                            selected
-                                ? Color.appBlue
-                                : Color.clear,
-                            lineWidth: 1
-                        )
-                }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(
-            selected ? .isSelected : []
-        )
+        .labelsHidden()
     }
 }

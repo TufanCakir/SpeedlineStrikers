@@ -11,58 +11,72 @@ struct RecordModesView: View {
 
     @ObservedObject private var manager = RecordManager.shared
 
+    // MARK: - Body
+
     var body: some View {
 
         LazyVStack(spacing: 12) {
 
             ForEach(RaceMode.catalog) { mode in
 
-                modeCard(mode)
+                modeRow(mode)
+
+                if mode.id != RaceMode.catalog.last?.id {
+
+                    Divider()
+                }
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
-    private func modeCard(_ mode: RaceMode) -> some View {
+    // MARK: - Mode Row
+
+    private func modeRow(_ mode: RaceMode) -> some View {
 
         let record = manager.bestRecord(for: mode.id)
-
         let color = Color(hex: mode.accentColor)
+        let raceCount = manager.records(for: mode.id).count
 
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 8) {
 
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
+
+                Rectangle()
+                    .fill(color)
+                    .frame(width: 3, height: 28)
 
                 GameIconView(id: mode.icon)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 26, height: 26)
+                    .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
 
                     Text(mode.name.uppercased())
-                        .font(.headline)
+                        .font(.system(size: 17, weight: .black))
                         .italic()
 
                     Text(recordTitle(for: mode.id))
-                        .font(.caption2.monospaced())
+                        .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
                 }
 
-                Spacer()
+                Spacer(minLength: 8)
 
                 Text(recordValue(record, modeID: mode.id))
-                    .font(.system(size: 23, weight: .heavy))
+                    .font(.title3.weight(.black))
                     .italic()
-                    .foregroundStyle(color)
+                    .monospacedDigit()
+                    .foregroundStyle(
+                        record == nil ? Color.secondary : color
+                    )
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.6)
             }
-
-            Divider()
 
             HStack {
 
-                Text(
-                    "\(manager.records(for: mode.id).count) RACES"
-                )
+                Text("\(raceCount.formatted()) RACES")
 
                 Spacer()
 
@@ -81,19 +95,11 @@ struct RecordModesView: View {
             .font(.caption2.monospaced())
             .foregroundStyle(.secondary)
         }
-        .padding(16)
-        .background(
-            .white.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 12)
-        )
-        .overlay(alignment: .leading) {
-
-            RoundedRectangle(cornerRadius: 2)
-                .fill(color)
-                .frame(width: 3)
-                .padding(.vertical, 8)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
+
+    // MARK: - Record Title
 
     private func recordTitle(for modeID: String) -> String {
 
@@ -115,6 +121,8 @@ struct RecordModesView: View {
             return "BEST DISTANCE"
         }
     }
+
+    // MARK: - Record Value
 
     private func recordValue(
         _ record: RaceRecord?,
@@ -139,8 +147,15 @@ struct RecordModesView: View {
     }
 }
 
-#Preview {
-    RecordModesView()
-        .padding()
-        .preferredColorScheme(.dark)
+// MARK: - Preview
+
+#Preview("Record Modes") {
+
+    ScrollView {
+
+        RecordModesView()
+    }
+    .foregroundStyle(.white)
+    .background(Color.black.ignoresSafeArea())
+    .preferredColorScheme(.dark)
 }

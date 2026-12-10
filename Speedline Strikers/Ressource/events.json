@@ -144,5 +144,299 @@
         "allowedModes": [
             "endless"
         ]
+    },
+    {
+        "id": "crimson_assault",
+        "name": "Crimson Assault",
+        "subtitle": "Unleash the Redline",
+        "description":
+            "Collect Crimson Crystals and conquer the crimson highways.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#FF003C",
+        "icon": "mode_traffic_rush",
+        "itemID": "crimson_crystal",
+        "trackIDs": [
+            "crimson",
+            "bloodmoon"
+        ],
+        "spawnInterval": 4.0,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Crimson Crystals",
+                "itemID": "crimson_crystal",
+                "target": 20,
+                "rewardCredits": 200
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Crimson Crystals",
+                "itemID": "crimson_crystal",
+                "target": 100,
+                "rewardCredits": 800
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "solar_ascension",
+        "name": "Solar Ascension",
+        "subtitle": "Chase the Sun",
+        "description": "Collect Solar Cells across the sunlit circuits.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#FFAA00",
+        "icon": "mode_time_attack",
+        "itemID": "solar_cell",
+        "trackIDs": [
+            "solar",
+            "desert"
+        ],
+        "spawnInterval": 4.5,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Solar Cells",
+                "itemID": "solar_cell",
+                "target": 20,
+                "rewardCredits": 150
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Solar Cells",
+                "itemID": "solar_cell",
+                "target": 100,
+                "rewardCredits": 600
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "toxic_overload",
+        "name": "Toxic Overload",
+        "subtitle": "Survive the Contamination",
+        "description":
+            "Collect Toxic Chips inside contaminated racing sectors.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#39FF14",
+        "icon": "mode_survival",
+        "itemID": "toxic_chip",
+        "trackIDs": [
+            "toxic",
+            "matrix"
+        ],
+        "spawnInterval": 4.0,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Toxic Chips",
+                "itemID": "toxic_chip",
+                "target": 20,
+                "rewardCredits": 200
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Toxic Chips",
+                "itemID": "toxic_chip",
+                "target": 100,
+                "rewardCredits": 800
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "abyssal_drive",
+        "name": "Abyssal Drive",
+        "subtitle": "Into the Deep",
+        "description":
+            "Collect Abyss Pearls along the mysterious ocean highways.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#00D9CC",
+        "icon": "mode_survival",
+        "itemID": "abyss_pearl",
+        "trackIDs": [
+            "ocean",
+            "azure"
+        ],
+        "spawnInterval": 4.0,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Abyss Pearls",
+                "itemID": "abyss_pearl",
+                "target": 20,
+                "rewardCredits": 150
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Abyss Pearls",
+                "itemID": "abyss_pearl",
+                "target": 100,
+                "rewardCredits": 600
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "inferno_rush",
+        "name": "Inferno Rush",
+        "subtitle": "Born from Fire",
+        "description":
+            "Collect Inferno Embers and race through blazing highways.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#FF5500",
+        "icon": "mode_traffic_rush",
+        "itemID": "inferno_ember",
+        "trackIDs": [
+            "inferno",
+            "thunder"
+        ],
+        "spawnInterval": 3.8,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Inferno Embers",
+                "itemID": "inferno_ember",
+                "target": 20,
+                "rewardCredits": 250
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Inferno Embers",
+                "itemID": "inferno_ember",
+                "target": 100,
+                "rewardCredits": 1000
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "phantom_protocol",
+        "name": "Phantom Protocol",
+        "subtitle": "Become Invisible",
+        "description": "Collect Phantom Fragments within the silent corridors.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#7878FF",
+        "icon": "mode_survival",
+        "itemID": "phantom_fragment",
+        "trackIDs": [
+            "phantom",
+            "lunar"
+        ],
+        "spawnInterval": 4.5,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Phantom Fragments",
+                "itemID": "phantom_fragment",
+                "target": 20,
+                "rewardCredits": 250
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Phantom Fragments",
+                "itemID": "phantom_fragment",
+                "target": 100,
+                "rewardCredits": 1000
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "neon_revolution",
+        "name": "Neon Revolution",
+        "subtitle": "Beyond the Future",
+        "description":
+            "Collect Neon Circuits across futuristic racing districts.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#FF00FF",
+        "icon": "mode_time_attack",
+        "itemID": "neon_circuit",
+        "trackIDs": [
+            "genesis",
+            "sakura"
+        ],
+        "spawnInterval": 3.5,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Neon Circuits",
+                "itemID": "neon_circuit",
+                "target": 20,
+                "rewardCredits": 200
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Neon Circuits",
+                "itemID": "neon_circuit",
+                "target": 100,
+                "rewardCredits": 800
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
+    },
+    {
+        "id": "eternal_overdrive",
+        "name": "Eternal Overdrive",
+        "subtitle": "Transcend All Limits",
+        "description":
+            "Collect Eternal Cores on the ultimate high-speed highways.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#FFD700",
+        "icon": "event_hyper_evolution",
+        "itemID": "eternal_core",
+        "trackIDs": [
+            "overdrive",
+            "eternal"
+        ],
+        "spawnInterval": 5.0,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20",
+                "title": "Collect 20 Eternal Cores",
+                "itemID": "eternal_core",
+                "target": 20,
+                "rewardCredits": 500
+            },
+            {
+                "id": "collect_100",
+                "title": "Collect 100 Eternal Cores",
+                "itemID": "eternal_core",
+                "target": 100,
+                "rewardCredits": 2000
+            }
+        ],
+        "allowedModes": [
+            "endless"
+        ]
     }
 ]
