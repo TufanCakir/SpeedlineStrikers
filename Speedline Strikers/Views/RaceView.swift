@@ -13,6 +13,8 @@ struct RaceView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     let onExit: () -> Void
+    let onRestart: () -> Bool
+    @State private var insufficientEnergy = false
 
     @State private var scene: GameScene
     @State private var result: RaceRecord?
@@ -85,16 +87,35 @@ struct RaceView: View {
                     resultRow("CREDITS", "+\(record.credits.formatted()) CR")
                 }
                 .padding()
-                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+                .background(
+                    .white.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: 16)
+                )
 
                 Button("RACE AGAIN") {
+                    guard onRestart() else {
+                        insufficientEnergy = true
+                        return
+                    }
+                    insufficientEnergy = false
                     result = nil
                     scene.startRace()
                 }
                 .buttonStyle(.borderedProminent)
 
-                Button("MODE MENU", action: onExit)
-                    .buttonStyle(.bordered)
+                if insufficientEnergy {
+                    Text(
+                        "Not enough energy. Return to the menu to see the recharge time."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
+                Button(
+                    scene.eventID == nil ? "MODE MENU" : "EVENT SETUP",
+                    action: onExit
+                )
+                .buttonStyle(.bordered)
             }
             .frame(maxWidth: 420)
             .padding(24)
@@ -115,14 +136,20 @@ struct RaceView: View {
 
     init(
         mode: RaceMode,
+        eventID: String? = nil,
+        carID: String? = nil,
+        onRestart: @escaping () -> Bool,
         onExit: @escaping () -> Void
     ) {
 
         self.onExit = onExit
+        self.onRestart = onRestart
 
         let scene = GameScene()
 
         scene.raceMode = mode
+        scene.eventID = eventID
+        scene.eventCarID = carID
         scene.size = CGSize(width: 393, height: 852)
         scene.scaleMode = .aspectFill
         scene.anchorPoint = CGPoint(x: 0.5, y: 0.5)

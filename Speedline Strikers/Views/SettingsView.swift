@@ -14,6 +14,7 @@ struct SettingsView: View {
     @ObservedObject private var settings = GameSettings.shared
 
     @State private var showResetConfirmation = false
+    @State private var resetError: String?
 
     // MARK: - Appearance
 
@@ -88,7 +89,18 @@ struct SettingsView: View {
         }
         .preferredColorScheme(.dark)
         .alert(
-            "Reset Settings?",
+            "Reset failed",
+            isPresented: Binding(
+                get: { resetError != nil },
+                set: { if !$0 { resetError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { resetError = nil }
+        } message: {
+            Text(resetError ?? "")
+        }
+        .alert(
+            "Reset All Game Data?",
             isPresented: $showResetConfirmation
         ) {
 
@@ -96,16 +108,17 @@ struct SettingsView: View {
 
             Button("Reset", role: .destructive) {
 
-                withAnimation(.easeInOut(duration: 0.2)) {
-
-                    settings.reset()
+                do {
+                    try settings.resetAllData()
+                } catch {
+                    resetError = error.localizedDescription
                 }
             }
 
         } message: {
 
             Text(
-                "Your settings will be restored. Credits and owned hypercars will not be affected."
+                "This permanently deletes your credits, owned hypercars, selected car, race records and settings."
             )
         }
     }
@@ -272,11 +285,11 @@ struct SettingsView: View {
 
                     VStack(alignment: .leading, spacing: 5) {
 
-                        Text("RESET SETTINGS")
+                        Text("RESET ALL DATA")
                             .font(.caption.bold())
                             .tracking(1)
 
-                        Text("Restore default configuration")
+                        Text("Delete progress and restore defaults")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -309,7 +322,7 @@ struct SettingsView: View {
             .buttonStyle(.plain)
 
             Text(
-                "Your credits, records and owned hypercars will not be affected."
+                "Credits, vehicles, records and settings will be deleted."
             )
             .font(.caption2)
             .foregroundStyle(.secondary)

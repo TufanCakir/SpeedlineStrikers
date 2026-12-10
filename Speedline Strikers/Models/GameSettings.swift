@@ -103,6 +103,22 @@ final class GameSettings: ObservableObject {
         load()
     }
 
+    @MainActor
+    func resetAllData() throws {
+        try RecordManager.shared.deleteAllRecords()
+        InventoryManager.shared.reset()
+        EventManager.shared.resetRewards()
+        EventEnergyManager.shared.reset()
+        defaults.removeObject(forKey: "hypercarEvolutionProgress")
+        for key in [
+            GameStorageKey.credits, GameStorageKey.ownedCars,
+            GameStorageKey.selectedCar,
+        ] {
+            defaults.removeObject(forKey: key)
+        }
+        reset()
+    }
+
     // MARK: - Gameplay
 
     var steeringMode: String {

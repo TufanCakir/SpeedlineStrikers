@@ -1,0 +1,42 @@
+[
+    {
+        "id": "hyper_evolution",
+        "name": "Hyper Evolution",
+        "subtitle": "Break Your Limits",
+        "description": "Collect Striker Cores and evolve your hypercars.",
+        "enabled": true,
+        "isPermanent": true,
+        "accentColor": "#0051FF",
+        "icon": "event_hyper_evolution",
+        "itemID": "striker_core",
+        "trackIDs": [
+            "royal",
+            "midnight"
+        ],
+        "spawnInterval": 4.0,
+        "minimumLevel": 1,
+        "objectives": [
+            {
+                "id": "collect_20_cores",
+                "title": "Collect 20 Striker Cores",
+                "itemID": "striker_core",
+                "target": 20,
+                "rewardCredits": 100
+            },
+            {
+                "id": "collect_100_cores",
+                "title": "Collect 100 Striker Cores",
+                "itemID": "striker_core",
+                "target": 100,
+                "rewardCredits": 500
+            }
+        ],
+        "allowedModes": [
+            "endless",
+            "time_attack",
+            "survival",
+            "sprint",
+            "traffic_rush"
+        ]
+    }
+]

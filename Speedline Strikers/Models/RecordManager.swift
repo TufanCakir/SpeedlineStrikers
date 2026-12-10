@@ -13,7 +13,12 @@ final class RecordManager: ObservableObject {
 
     static let shared = RecordManager()
 
-    @Published private(set) var records: [RaceRecord] = []
+    @Published private var allRecords: [RaceRecord] = []
+
+    var records: [RaceRecord] { allRecords.filter { $0.eventID == nil } }
+    func eventRecords(for eventID: String) -> [RaceRecord] {
+        allRecords.filter { $0.eventID == eventID }
+    }
     @Published private(set) var storageError: String?
 
     private var canSave = true
@@ -41,7 +46,7 @@ final class RecordManager: ObservableObject {
 
             let data = try Data(contentsOf: fileURL)
 
-            records = try JSONDecoder()
+            allRecords = try JSONDecoder()
                 .decode([RaceRecord].self, from: data)
                 .sorted { $0.date > $1.date }
 
@@ -66,7 +71,7 @@ final class RecordManager: ObservableObject {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted]
 
-            let data = try encoder.encode(records)
+            let data = try encoder.encode(allRecords)
 
             try data.write(
                 to: fileURL,
@@ -81,19 +86,28 @@ final class RecordManager: ObservableObject {
         }
     }
 
+    func deleteAllRecords() throws {
+        if FileManager.default.fileExists(atPath: fileURL.path) {
+            try FileManager.default.removeItem(at: fileURL)
+        }
+        allRecords = []
+        canSave = true
+        storageError = nil
+    }
+
     // MARK: - Add Record
 
     func add(_ record: RaceRecord) {
 
         guard
-            !records.contains(where: {
+            !allRecords.contains(where: {
                 $0.id == record.id
             })
         else {
             return
         }
 
-        records.insert(record, at: 0)
+        allRecords.insert(record, at: 0)
 
         save()
     }
@@ -167,9 +181,11 @@ final class RecordManager: ObservableObject {
 
     // MARK: - Personal Best
 
-    func bestRecord(for modeID: String) -> RaceRecord? {
+    func bestRecord(for modeID: String, eventID: String? = nil) -> RaceRecord? {
 
-        let results = records(for: modeID)
+        let results = allRecords.filter {
+            $0.modeID == modeID && $0.eventID == eventID
+        }
 
         switch modeID {
 

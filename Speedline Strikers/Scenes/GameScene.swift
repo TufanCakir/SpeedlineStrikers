@@ -11,6 +11,22 @@ import UIKit
 
 final class GameScene: SKScene {
 
+    // MARK: - Event System
+
+    private let itemSpawner = ItemSpawner()
+
+    private let eventLabel = SKLabelNode(
+        fontNamed: "HelveticaNeue-BoldItalic"
+    )
+
+    private let itemCountLabel = SKLabelNode(
+        fontNamed: "HelveticaNeue-Bold"
+    )
+
+    var collectedEventItems: [String: Int] {
+        itemSpawner.collectedItems
+    }
+
     private let settings = GameSettings.shared
 
     // MARK: - Race Records
@@ -64,6 +80,8 @@ final class GameScene: SKScene {
     }
 
     var raceMode: RaceMode = .standard
+    var eventID: String?
+    var eventCarID: String?
 
     private var elapsedTime: TimeInterval = 0
     private var clockStartedAt: TimeInterval?
@@ -95,6 +113,7 @@ final class GameScene: SKScene {
         clockStartedAt = nil
         saveRaceRecord()
         gameState = .gameOver
+        itemSpawner.clearTrack()
     }
 
     private let modeLabel = SKLabelNode(
@@ -135,17 +154,40 @@ final class GameScene: SKScene {
 
     private let royalBlue = UIColor(Color.appBlue)
 
-    private let laneCount = 3
-    private let markerSpacing: CGFloat = 110
-    private let levelLength: CGFloat = 800
+    private let tracks: [RaceTrack] = (try? GameDataLoader.load("tracks")) ?? []
+    private let progression: RaceProgression? = try? GameDataLoader.load(
+        "progression"
+    )
+    private var levelState = RaceLevelState()
 
-    private var laneWidth: CGFloat {
-        min(95, size.width * 0.28)
+    private var currentTrack: RaceTrack? {
+        guard !tracks.isEmpty else { return nil }
+        if let eventID,
+            let ids = EventManager.shared.activeEvents.first(where: {
+                $0.id == eventID
+            })?.trackIDs,
+            !ids.isEmpty
+        {
+            let eventTracks = tracks.filter { ids.contains($0.id) }
+            if !eventTracks.isEmpty {
+                return eventTracks[(level - 1) % eventTracks.count]
+            }
+        }
+        return tracks[(level - 1) % tracks.count]
+    }
+    private var laneCount: Int { max(2, currentTrack?.laneCount ?? 3) }
+    private var markerSpacing: CGFloat {
+        max(1, currentTrack?.markerSpacing ?? 110)
+    }
+    private var levelLength: CGFloat {
+        max(1, currentTrack?.length ?? progression?.levelLength ?? 800)
     }
 
-    private var roadWidth: CGFloat {
-        laneWidth * CGFloat(laneCount)
+    private var roadLayout: RoadLayout {
+        RoadLayout(laneCount: laneCount, sceneWidth: size.width)
     }
+    private var laneWidth: CGFloat { roadLayout.laneWidth }
+    private var roadWidth: CGFloat { roadLayout.roadWidth }
 
     // MARK: - Game State
 
@@ -163,9 +205,24 @@ final class GameScene: SKScene {
     private var acceleration: CGFloat = 65
     private var raceCredits = 0
     private var distance: CGFloat = 0
-    private var level = 1
+    private var level: Int { levelState.level }
     private var overtakes = 0
     private var health = 100
+    private var effectiveMaxHealth = 100
+
+    private var playerHitbox: CGRect {
+        let evolution = EvolutionManager.shared.evolution(
+            for: selectedHypercar.id
+        )
+        let width = min(evolution.hitboxWidth ?? 38, laneWidth * 0.8)
+        let height = evolution.hitboxHeight ?? 68
+        return CGRect(
+            x: playerCar.position.x - width / 2,
+            y: playerCar.position.y - height / 2,
+            width: width,
+            height: height
+        )
+    }
 
     private var lastUpdateTime: TimeInterval = 0
     private var spawnTimer: TimeInterval = 0
@@ -339,9 +396,11 @@ final class GameScene: SKScene {
     }
 
     private func setupLayers() {
+
         let layers = [
             roadLayer,
             effectsLayer,
+            itemSpawner.layer,
             trafficLayer,
             playerLayer,
             hudLayer,
@@ -349,12 +408,51 @@ final class GameScene: SKScene {
         ]
 
         for (index, layer) in layers.enumerated() {
+
             layer.zPosition = CGFloat(index * 10)
 
             if layer.parent == nil {
                 addChild(layer)
             }
         }
+
+        itemSpawner.onCollect = { [weak self] item, amount in
+
+            self?.showItemReward(
+                item: item,
+                amount: amount
+            )
+
+            self?.updateEventHUD()
+        }
+    }
+
+    private func updateEventItems(
+        _ deltaTime: TimeInterval
+    ) {
+
+        itemSpawner.update(
+            deltaTime: deltaTime,
+            drivingSpeed: drivingSpeed,
+            sceneHeight: size.height,
+            laneCount: laneCount,
+            modeID: raceMode.id,
+            eventID: eventID,
+            level: level,
+            playerFrame: playerHitbox,
+            lanePosition: { [self] lane in
+
+                lanePosition(lane)
+            },
+            isLaneAvailable: { [self] lane, spawnY in
+
+                !traffic.contains { car in
+
+                    car.lane == lane
+                        && abs(car.node.position.y - spawnY) < 200
+                }
+            }
+        )
     }
 
     private func updateRaceMode() {
@@ -413,13 +511,14 @@ final class GameScene: SKScene {
             collisions: raceCollisions,
             topSpeed: Double(raceTopSpeed),
             credits: raceCredits,
-            completed: raceCompleted
+            completed: raceCompleted,
+            eventID: eventID
         )
 
         manager.add(record)
 
         isNewPersonalRecord =
-            manager.bestRecord(for: raceMode.id)?.id
+            manager.bestRecord(for: raceMode.id, eventID: eventID)?.id
             == record.id
         if gameState == .gameOver {
             onRaceFinished?(record, isNewPersonalRecord)
@@ -429,6 +528,7 @@ final class GameScene: SKScene {
     // MARK: - Start / Restart
 
     func startRace() {
+        itemSpawner.reset()
         raceID = UUID()
 
         raceTopSpeed = 0
@@ -454,25 +554,22 @@ final class GameScene: SKScene {
         // Selected Hypercar
 
         let selectedID =
-            UserDefaults.standard.string(
+            eventCarID ?? UserDefaults.standard.string(
                 forKey: GameStorageKey.selectedCar
             ) ?? "striker"
-
         selectedHypercar = Hypercar.find(selectedID)
-
-        // Vehicle Stats
-
-        currentLane = 1
+        let stats = EvolutionManager.shared.stats(for: selectedHypercar)
+        levelState.reset()
+        currentLane = laneCount / 2
         drivingSpeed = 300
-
-        maxSpeed = selectedHypercar.maxSpeed
-        acceleration = selectedHypercar.acceleration
-        health = selectedHypercar.maxHealth
+        maxSpeed = stats.maxSpeed
+        acceleration = stats.acceleration
+        health = stats.maxHealth
+        effectiveMaxHealth = stats.maxHealth
 
         // Reset Race
         raceCredits = 0
         distance = 0
-        level = 1
         overtakes = 0
         elapsedTime = 0
         lastUpdateTime = 0
@@ -491,6 +588,7 @@ final class GameScene: SKScene {
         setupPlayer()
         setupSpeedlines()
         setupHUD()
+        setupEventHUD()
 
         gameState = .racing
         GameMusicManager.shared.select("race")
@@ -498,9 +596,123 @@ final class GameScene: SKScene {
         clockStartedAt = isPaused ? nil : ProcessInfo.processInfo.systemUptime
     }
 
+    private func setupEventHUD() {
+
+        let top = size.height / 2 - 55
+
+        let offset: CGFloat =
+            raceMode.timeLimit == nil ? 140 : 175
+
+        configureLabel(
+            eventLabel,
+            fontSize: 13,
+            position: CGPoint(
+                x: 0,
+                y: top - offset
+            )
+        )
+
+        eventLabel.fontColor = royalBlue
+
+        configureLabel(
+            itemCountLabel,
+            fontSize: 16,
+            position: CGPoint(
+                x: 0,
+                y: top - offset - 22
+            )
+        )
+
+        updateEventHUD()
+    }
+
+    private func updateEventHUD() {
+
+        let events = EventManager.shared.availableEvents(
+            modeID: raceMode.id,
+            level: level
+        )
+
+        guard let event = events.first(where: { $0.id == eventID }),
+            let item = EventManager.shared.item(
+                id: event.itemID
+            )
+        else {
+
+            eventLabel.isHidden = true
+            itemCountLabel.isHidden = true
+
+            return
+        }
+
+        eventLabel.isHidden = false
+        itemCountLabel.isHidden = false
+
+        eventLabel.text = event.name.uppercased()
+
+        eventLabel.fontColor = UIColor(
+            Color(hex: event.accentColor)
+        )
+
+        let count = itemSpawner.collectedItems[
+            item.id,
+            default: 0
+        ]
+
+        itemCountLabel.text =
+            "\(item.name.uppercased()) ×\(count)"
+    }
+
+    private func showItemReward(
+        item: GameItem,
+        amount: Int
+    ) {
+
+        guard settings.floatingRewardsEnabled else {
+            return
+        }
+
+        let label = SKLabelNode(
+            fontNamed: "HelveticaNeue-BoldItalic"
+        )
+
+        label.text = "+\(amount) \(item.name.uppercased())"
+
+        label.fontSize = 18
+
+        label.fontColor = UIColor(
+            Color(hex: item.color)
+        )
+
+        label.position = CGPoint(
+            x: playerCar.position.x,
+            y: playerCar.position.y + 90
+        )
+
+        hudLayer.addChild(label)
+
+        label.run(
+            .sequence([
+                .group([
+                    .moveBy(
+                        x: 0,
+                        y: 70,
+                        duration: 0.8
+                    ),
+                    .fadeOut(
+                        withDuration: 0.8
+                    ),
+                ]),
+                .removeFromParent(),
+            ])
+        )
+    }
+
     // MARK: - Game Loop
 
-    override func update(_ currentTime: TimeInterval) {
+    override func update(
+        _ currentTime: TimeInterval
+    ) {
 
         guard gameState == .racing else {
             return
@@ -509,6 +721,7 @@ final class GameScene: SKScene {
         guard lastUpdateTime > 0 else {
 
             lastUpdateTime = currentTime
+
             return
         }
 
@@ -548,7 +761,12 @@ final class GameScene: SKScene {
         }
 
         updateSpawner(deltaTime)
+
+        // Event Items
+        updateEventItems(deltaTime)
+
         updateHUD()
+        updateEventHUD()
     }
 
     // MARK: - Driving
@@ -572,19 +790,18 @@ final class GameScene: SKScene {
         distance += drivingSpeed * dt * 0.1
     }
     private func lanePosition(_ lane: Int) -> CGFloat {
-        CGFloat(lane - 1) * laneWidth
+        roadLayout.lanePosition(lane)
     }
 
     private func setupPlayer() {
 
-        playerCar = createHypercarNode(
-            primaryColor: UIColor(selectedHypercar.color),
-            stripeColor: UIColor(selectedHypercar.stripes),
-            spoilerColor: UIColor(selectedHypercar.spoiler),
-            cockpitColor: UIColor(selectedHypercar.cockpit),
-            wheelColor: UIColor(selectedHypercar.wheels),
-            frontWidth: selectedHypercar.frontWidth,
-            spoilerWidth: selectedHypercar.spoilerWidth
+        let evolution = EvolutionManager.shared.evolution(
+            for: selectedHypercar.id
+        )
+
+        playerCar = HypercarNodeFactory.makeNode(
+            for: selectedHypercar,
+            evolution: evolution
         )
 
         playerCar.position = CGPoint(
@@ -592,7 +809,19 @@ final class GameScene: SKScene {
             y: -size.height * 0.28
         )
 
+        adjustPlayerScale()
         playerLayer.addChild(playerCar)
+    }
+
+    private func adjustPlayerScale() {
+        let evolution = EvolutionManager.shared.evolution(
+            for: selectedHypercar.id
+        )
+        let baseWidth =
+            evolution.level >= 5
+            ? max(selectedHypercar.spoilerWidth + 22, 68)
+            : (evolution.level >= 3 ? selectedHypercar.spoilerWidth + 10 : 54)
+        playerCar.setScale(min(evolution.scale, laneWidth * 0.9 / baseWidth))
     }
 
     private func movePlayer(to lane: Int) {
@@ -727,8 +956,11 @@ final class GameScene: SKScene {
     // MARK: - Procedural Road
 
     private func setupRoad() {
+        backgroundColor = UIColor(
+            Color(hex: currentTrack?.backgroundColor ?? "#050507")
+        )
         roadSurface = SKSpriteNode(
-            color: UIColor(white: 0.065, alpha: 1),
+            color: UIColor(Color(hex: currentTrack?.roadColor ?? "#17191E")),
             size: CGSize(
                 width: roadWidth,
                 height: size.height
@@ -748,15 +980,17 @@ final class GameScene: SKScene {
 
         // Lane markings
 
-        for lane in [-0.5, 0.5] {
+        for lane in 1..<laneCount {
             for index in 0..<markerCount {
                 let marker = SKSpriteNode(
-                    color: royalBlue,
+                    color: UIColor(
+                        Color(hex: currentTrack?.markerColor ?? "#0051FF")
+                    ),
                     size: CGSize(width: 3, height: 48)
                 )
 
                 marker.position = CGPoint(
-                    x: CGFloat(lane) * laneWidth,
+                    x: roadLayout.markerPosition(lane),
                     y: -size.height / 2
                         + CGFloat(index) * markerSpacing
                 )
@@ -772,7 +1006,9 @@ final class GameScene: SKScene {
 
         for side in [-1.0, 1.0] {
             let border = SKSpriteNode(
-                color: .white,
+                color: UIColor(
+                    Color(hex: currentTrack?.borderColor ?? "#FFFFFF")
+                ),
                 size: CGSize(
                     width: 3,
                     height: size.height
@@ -788,7 +1024,9 @@ final class GameScene: SKScene {
 
             for index in 0..<markerCount {
                 let element = SKSpriteNode(
-                    color: royalBlue,
+                    color: UIColor(
+                        Color(hex: currentTrack?.markerColor ?? "#0051FF")
+                    ),
                     size: CGSize(width: 7, height: 35)
                 )
 
@@ -818,49 +1056,44 @@ final class GameScene: SKScene {
 
     private func updateLevel() {
 
-        let nextLevel = Int(distance / levelLength) + 1
+        guard levelState.advance(distance: distance, trackLength: levelLength)
+        else { return }
 
-        guard nextLevel != level else {
-            return
-        }
-
-        level = nextLevel
-
+        let baseStats = EvolutionManager.shared.stats(for: selectedHypercar)
         maxSpeed = min(
-            selectedHypercar.maxSpeed
-                + CGFloat(level - 1) * 90,
-            2800
+            baseStats.maxSpeed
+                + CGFloat(level - 1)
+                * (progression?.speedIncreasePerLevel ?? 90),
+            max(baseStats.maxSpeed, progression?.maximumSpeed ?? 2800)
         )
 
         acceleration = min(
-            selectedHypercar.acceleration
-                + CGFloat(level - 1) * 5,
-            220
+            baseStats.acceleration
+                + CGFloat(level - 1)
+                * (progression?.accelerationIncreasePerLevel ?? 5),
+            max(baseStats.acceleration, progression?.maximumAcceleration ?? 220)
         )
 
         updateTrackTheme()
         showLevelAnnouncement()
-        earnCredits(50)
+        earnCredits(progression?.rewards.levelUp ?? 50)
     }
 
     private func updateTrackTheme() {
-        let roadColors: [UIColor] = [
-            UIColor(white: 0.065, alpha: 1),
-            UIColor(red: 0.025, green: 0.045, blue: 0.09, alpha: 1),
-            UIColor(red: 0.04, green: 0.04, blue: 0.12, alpha: 1),
-            UIColor(white: 0.025, alpha: 1),
-        ]
-
-        let index = (level - 1) % roadColors.count
-
-        roadSurface.color = roadColors[index]
-
-        for marker in roadMarkers {
-            marker.color =
-                level.isMultiple(of: 3)
-                ? .white
-                : royalBlue
-        }
+        itemSpawner.clearTrack()
+        roadLayer.removeAllChildren()
+        roadMarkers.removeAll()
+        trafficLayer.removeAllChildren()
+        traffic.removeAll()
+        enemyPool.removeAll()
+        effectsLayer.removeAllChildren()
+        speedlines.removeAll()
+        currentLane = min(currentLane, laneCount - 1)
+        playerCar.removeAllActions()
+        playerCar.position.x = lanePosition(currentLane)
+        adjustPlayerScale()
+        setupRoad()
+        setupSpeedlines()
     }
 
     private func showLevelAnnouncement() {
@@ -873,7 +1106,8 @@ final class GameScene: SKScene {
         )
 
         label.name = "levelAnnouncement"
-        label.text = "LEVEL \(level)"
+        label.text =
+            "LEVEL \(level) — \(currentTrack?.name.uppercased() ?? "HIGHWAY")"
         label.fontSize = 34
         label.fontColor = .white
         label.position.y = size.height * 0.15
@@ -897,17 +1131,12 @@ final class GameScene: SKScene {
 
         spawnTimer += dt
 
-        let baseInterval = max(
-            0.65,
-            2.0 - Double(level - 1) * 0.09
+        let interval = TrafficRules.spawnInterval(
+            level: level,
+            modeMultiplier: raceMode.trafficMultiplier,
+            trackDensity: currentTrack?.trafficDensity ?? 1,
+            progression: progression
         )
-
-        let interval =
-            baseInterval
-            / max(
-                0.1,
-                raceMode.trafficMultiplier
-            )
 
         if spawnTimer >= interval {
 
@@ -972,17 +1201,10 @@ final class GameScene: SKScene {
             return enemy
         }
 
-        let colors: [UIColor] = [
-            .systemRed,
-            .systemOrange,
-            .systemPurple,
-            .systemGreen,
-            .white,
-        ]
-
-        return createHypercarNode(
-            primaryColor: colors.randomElement() ?? .red
-        )
+        guard let car = Hypercar.catalog.randomElement() else {
+            return SKNode()
+        }
+        return HypercarNodeFactory.makeNode(for: car)
     }
 
     private func updateTraffic(_ dt: CGFloat) {
@@ -1000,7 +1222,7 @@ final class GameScene: SKScene {
 
                 if !traffic[index].collided {
                     overtakes += 1
-                    earnCredits(10)
+                    earnCredits(progression?.rewards.overtake ?? 10)
                 }
             }
         }
@@ -1029,7 +1251,9 @@ final class GameScene: SKScene {
         for index in 0..<24 {
             let line = SKSpriteNode(
                 color: index.isMultiple(of: 2)
-                    ? royalBlue
+                    ? UIColor(
+                        Color(hex: currentTrack?.speedlineColor ?? "#0051FF")
+                    )
                     : .white,
                 size: CGSize(width: 2, height: 45)
             )
@@ -1146,12 +1370,7 @@ final class GameScene: SKScene {
             return
         }
 
-        let playerFrame = CGRect(
-            x: playerCar.position.x - 19,
-            y: playerCar.position.y - 34,
-            width: 38,
-            height: 68
-        )
+        let playerFrame = playerHitbox
 
         for index in traffic.indices {
             guard !traffic[index].collided else {
@@ -1479,7 +1698,7 @@ final class GameScene: SKScene {
 
         distanceLabel.text = "\(Int(distance)) M"
 
-        healthLabel.text = "HP \(health)/\(selectedHypercar.maxHealth)"
+        healthLabel.text = "HP \(health)/\(effectiveMaxHealth)"
 
         overtakeLabel.text = "OVERTAKES \(overtakes)"
 
@@ -1489,9 +1708,7 @@ final class GameScene: SKScene {
             : .white
 
         let progress =
-            distance.truncatingRemainder(
-                dividingBy: levelLength
-            ) / levelLength
+            levelState.progress(distance: distance, trackLength: levelLength)
 
         progressBar.size.width =
             size.width * 0.7 * progress
@@ -1511,6 +1728,7 @@ final class GameScene: SKScene {
         }
         clockStartedAt = nil
         gameState = .gameOver
+        itemSpawner.clearTrack()
         GameMusicManager.shared.select("gameOver")
 
         saveRaceRecord()
@@ -1523,173 +1741,4 @@ final class GameScene: SKScene {
         overlayLayer.removeAllChildren()
     }
 
-    // MARK: - Hypercar Generator
-
-    private func createHypercarNode(
-        primaryColor: UIColor,
-        stripeColor: UIColor = .white,
-        spoilerColor: UIColor = .white,
-        cockpitColor: UIColor = .black,
-        wheelColor: UIColor = UIColor(
-            white: 0.15,
-            alpha: 1
-        ),
-        frontWidth: CGFloat = 13,
-        spoilerWidth: CGFloat = 46
-    ) -> SKNode {
-
-        let car = SKNode()
-
-        // MARK: - Wheels
-
-        let wheelPositions = [
-            CGPoint(x: -22, y: 22),
-            CGPoint(x: 22, y: 22),
-            CGPoint(x: -23, y: -22),
-            CGPoint(x: 23, y: -22),
-        ]
-
-        for position in wheelPositions {
-            let wheel = SKSpriteNode(
-                color: wheelColor,
-                size: CGSize(width: 9, height: 19)
-            )
-
-            wheel.position = position
-            wheel.zPosition = 0
-
-            car.addChild(wheel)
-        }
-
-        // MARK: - Body
-
-        let bodyPath = CGMutablePath()
-
-        bodyPath.move(to: CGPoint(x: -frontWidth, y: 42))
-        bodyPath.addLine(to: CGPoint(x: frontWidth, y: 42))
-
-        bodyPath.addLine(to: CGPoint(x: 22, y: 22))
-        bodyPath.addLine(to: CGPoint(x: 19, y: -8))
-        bodyPath.addLine(to: CGPoint(x: 23, y: -37))
-        bodyPath.addLine(to: CGPoint(x: 17, y: -42))
-        bodyPath.addLine(to: CGPoint(x: -17, y: -42))
-        bodyPath.addLine(to: CGPoint(x: -23, y: -37))
-        bodyPath.addLine(to: CGPoint(x: -19, y: -8))
-        bodyPath.addLine(to: CGPoint(x: -22, y: 22))
-
-        bodyPath.closeSubpath()
-
-        let body = SKShapeNode(path: bodyPath)
-
-        body.fillColor = primaryColor
-        body.strokeColor = .white
-        body.lineWidth = 2
-        body.isAntialiased = false
-        body.zPosition = 1
-
-        car.addChild(body)
-
-        // Racing stripes
-
-        for x in [-4.0, 4.0] {
-            let stripe = SKSpriteNode(
-                color: stripeColor,
-                size: CGSize(width: 3, height: 76)
-            )
-
-            stripe.position.x = CGFloat(x)
-            stripe.zPosition = 2
-
-            car.addChild(stripe)
-        }
-
-        // Cockpit
-
-        let cockpitPath = CGMutablePath()
-
-        cockpitPath.move(to: CGPoint(x: -10, y: 18))
-        cockpitPath.addLine(to: CGPoint(x: 10, y: 18))
-        cockpitPath.addLine(to: CGPoint(x: 14, y: 5))
-        cockpitPath.addLine(to: CGPoint(x: 11, y: -13))
-        cockpitPath.addLine(to: CGPoint(x: -11, y: -13))
-        cockpitPath.addLine(to: CGPoint(x: -14, y: 5))
-        cockpitPath.closeSubpath()
-
-        let cockpit = SKShapeNode(path: cockpitPath)
-
-        cockpit.fillColor = cockpitColor
-        cockpit.strokeColor = .darkGray
-        cockpit.lineWidth = 2
-        cockpit.isAntialiased = false
-        cockpit.zPosition = 3
-
-        car.addChild(cockpit)
-
-        // Side air intakes
-
-        for side in [-1.0, 1.0] {
-            let intake = SKSpriteNode(
-                color: .black,
-                size: CGSize(width: 5, height: 18)
-            )
-
-            intake.position = CGPoint(
-                x: CGFloat(side) * 17,
-                y: -10
-            )
-
-            intake.zPosition = 3
-
-            car.addChild(intake)
-        }
-
-        // Rear wing
-
-        let spoiler = SKSpriteNode(
-            color: spoilerColor,
-            size: CGSize(
-                width: spoilerWidth,
-                height: 5
-            )
-        )
-
-        spoiler.position.y = -37
-        spoiler.zPosition = 4
-
-        car.addChild(spoiler)
-
-        // Headlights and rear lights
-
-        for side in [-1.0, 1.0] {
-            let headlight = SKSpriteNode(
-                color: .white,
-                size: CGSize(width: 9, height: 4)
-            )
-
-            headlight.position = CGPoint(
-                x: CGFloat(side) * 11,
-                y: 37
-            )
-
-            headlight.zPosition = 4
-
-            car.addChild(headlight)
-
-            let rearLight = SKSpriteNode(
-                color: .red,
-                size: CGSize(width: 10, height: 3)
-            )
-
-            rearLight.position = CGPoint(
-                x: CGFloat(side) * 13,
-                y: -32
-            )
-
-            rearLight.zPosition = 4
-
-            car.addChild(rearLight)
-        }
-
-        return car
-    }
 }

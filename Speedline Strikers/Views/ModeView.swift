@@ -8,117 +8,75 @@
 import SwiftUI
 
 struct ModeView: View {
-
     var onBack: (() -> Void)? = nil
     let onSelect: (RaceMode) -> Void
+    @State private var selectedID: String?
 
     var body: some View {
-
-        VStack(spacing: 20) {
-
+        VStack(spacing: 12) {
             GameHeader(title: "SELECT MODE", onBack: onBack)
-
             ScrollView {
-
-                VStack(spacing: 12) {
-
+                VStack(spacing: 0) {
                     ForEach(RaceMode.catalog) { mode in
-
-                        modeButton(mode)
+                        let selected = selectedID == mode.id
+                        Button {
+                            if selected {
+                                onSelect(mode)
+                            } else {
+                                selectedID = mode.id
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                GameIconView(id: mode.icon)
+                                    .frame(width: 26, height: 26)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(mode.name.uppercased())
+                                        .font(.headline.weight(.heavy))
+                                        .italic()
+                                    if selected {
+                                        Text(mode.description)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        Text(
+                                            mode.creditMultiplier > 0
+                                                ? "\(mode.creditMultiplier.formatted())× CR"
+                                                : "NO REWARDS"
+                                        )
+                                        .font(.caption2.monospaced().bold())
+                                        .foregroundStyle(Color.appBlue)
+                                    }
+                                }
+                                Spacer(minLength: 4)
+                                if selected {
+                                    Text("START · 1 ENERGY")
+                                        .font(.caption2.bold())
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.bold())
+                                }
+                            }
+                            .foregroundStyle(
+                                selected ? Color.appBlue : Color.white
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityValue(selected ? "Selected" : "")
+                        .accessibilityHint(
+                            selected
+                                ? "Activate again to start."
+                                : "Activate to select."
+                        )
                     }
                 }
+                .frame(maxWidth: 420)
+                .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
-
             GameFooter()
         }
-        .padding(24)
+        .padding(16)
         .foregroundStyle(.white)
-        .background(.black)
+        .background(Color.black.ignoresSafeArea())
     }
-
-    // MARK: - Mode Button
-
-    private func modeButton(
-        _ mode: RaceMode
-    ) -> some View {
-
-        let color = Color(hex: mode.accentColor)
-
-        return Button {
-
-            onSelect(mode)
-
-        } label: {
-
-            HStack(spacing: 16) {
-
-                GameIconView(id: mode.icon)
-                    .frame(width: 48, height: 48)
-                    .padding(8)
-
-                VStack(alignment: .leading, spacing: 6) {
-
-                    Text(mode.name.uppercased())
-                        .font(
-                            .system(
-                                size: 18,
-                                weight: .heavy
-                            )
-                        )
-                        .italic()
-
-                    Text(mode.description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    rewardView(mode, color: color)
-                }
-
-                Spacer(minLength: 4)
-
-                GameIconView(id: "back")
-                    .rotationEffect(.degrees(180))
-                    .frame(width: 16, height: 16)
-            }
-            .padding(14)
-            .background(
-                .white.opacity(0.06),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Reward
-
-    private func rewardView(
-        _ mode: RaceMode,
-        color: Color
-    ) -> some View {
-
-        HStack(spacing: 6) {
-
-            if mode.creditMultiplier > 0 {
-
-                GameIconView(id: "credits")
-                    .frame(width: 16, height: 16)
-
-                Text(
-                    "\(mode.creditMultiplier.formatted())× CR"
-                )
-
-            } else {
-
-                Text("NO REWARDS")
-            }
-        }
-        .font(.caption2.monospaced().bold())
-        .foregroundStyle(color)
-    }
-}
-
-#Preview {
-    ModeView { _ in }
-        .preferredColorScheme(.dark)
 }

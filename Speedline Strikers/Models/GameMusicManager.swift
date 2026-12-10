@@ -1,3 +1,10 @@
+//
+//  GameMusicManager.swift
+//  Speedline Strikers
+//
+//  Created by Tufan Cakir on 09.12.26.
+//
+
 import AVFoundation
 import Foundation
 import Observation

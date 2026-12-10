@@ -1,3 +1,10 @@
+//
+//  GameComponents.swift
+//  Speedline Strikers
+//
+//  Created by Tufan Cakir on 09.12.26.
+//
+
 import SwiftUI
 
 enum GameStorageKey {
@@ -37,60 +44,6 @@ enum GameStorageKey {
     static let language = "language"
 }
 
-struct GameHeader: View {
-
-    var title: String = ""
-    var showCredits = true
-    var onBack: (() -> Void)? = nil
-
-    var body: some View {
-
-        HStack(spacing: 12) {
-
-            if let onBack {
-
-                Button(action: onBack) {
-
-                    GameIconView(
-                        id: "back",
-                        gradientColors: Color.appGradientColors
-                    )
-                    .frame(width: 24, height: 24)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Back")
-            }
-
-            if !title.isEmpty {
-
-                Text(title.uppercased())
-                    .font(.headline)
-                    .fontWeight(.heavy)
-                    .italic()
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: Color.appGradientColors,
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-
-            Spacer()
-
-            if showCredits {
-
-                GameCreditView()
-            }
-        }
-        .frame(minHeight: 44)
-    }
-}
-
 #Preview {
 
     VStack(spacing: 24) {
@@ -110,15 +63,14 @@ struct GameHeader: View {
     .preferredColorScheme(.dark)
 }
 
-struct GameFooter: View {
-    private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-            ?? "1.0"
-    }
-
-    var body: some View {
-        Text("VERSION \(version)")
-            .font(.caption2.monospaced())
-            .foregroundStyle(.secondary)
+private struct EnergySegment: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + rect.width * 0.3, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.3, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }

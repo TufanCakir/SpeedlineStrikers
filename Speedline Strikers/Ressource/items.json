@@ -1,0 +1,11 @@
+[
+    {
+        "id": "striker_core",
+        "name": "Striker Core",
+        "description": "An energy core used to evolve hypercars.",
+        "rarity": "RARE",
+        "color": "#0047FF",
+        "icon": "item_striker_core",
+        "category": "material"
+    }
+]

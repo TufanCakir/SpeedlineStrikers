@@ -1,0 +1,66 @@
+[
+    {
+        "level": 1,
+        "name": "Standard",
+        "cost": 0,
+        "scale": 1,
+        "statMultiplier": 1,
+        "parts": [],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 2,
+        "name": "Enhanced",
+        "cost": 25,
+        "scale": 1.065,
+        "statMultiplier": 1.1,
+        "parts": [
+            "sideArmor"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 3,
+        "name": "Advanced",
+        "cost": 75,
+        "scale": 1.13,
+        "statMultiplier": 1.2,
+        "parts": [
+            "sideArmor",
+            "airIntakes"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 4,
+        "name": "Ultimate",
+        "cost": 150,
+        "scale": 1.195,
+        "statMultiplier": 1.3,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    },
+    {
+        "level": 5,
+        "name": "Ascended",
+        "cost": 300,
+        "scale": 1.26,
+        "statMultiplier": 1.4,
+        "parts": [
+            "sideArmor",
+            "airIntakes",
+            "dualExhaust",
+            "hyperWings"
+        ],
+        "hitboxWidth": 38,
+        "hitboxHeight": 68
+    }
+]

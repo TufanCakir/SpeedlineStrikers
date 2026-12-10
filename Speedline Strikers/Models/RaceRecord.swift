@@ -26,6 +26,7 @@ struct RaceRecord: Codable, Identifiable, Sendable {
     let credits: Int
 
     let completed: Bool
+    let eventID: String?
 
     var formattedDuration: String {
         Self.formatDuration(duration)

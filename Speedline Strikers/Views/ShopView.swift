@@ -21,6 +21,15 @@ struct ShopView: View {
     private var selectedCar = "striker"
 
     @State private var currentIndex = 0
+    private let evolution = EvolutionManager.shared
+
+    private var currentEvolution: HypercarEvolution {
+        isOwned ? evolution.evolution(for: car.id) : .standard
+    }
+
+    private var effectiveStats: EvolutionStats {
+        evolution.stats(for: car, evolution: currentEvolution)
+    }
 
     private var car: Hypercar {
         Hypercar.catalog[currentIndex]
@@ -48,6 +57,12 @@ struct ShopView: View {
                     statsView
                     abilityView
                     purchaseButton
+                    NavigationLink("HYPER WORKSHOP") {
+                        WorkshopView(
+                            initialCarID: isOwned ? car.id : selectedCar
+                        )
+                    }
+                    .buttonStyle(.bordered)
                 }
                 .padding()
             }
@@ -72,7 +87,12 @@ struct ShopView: View {
             Text(car.name)
                 .font(.largeTitle.bold().italic())
 
-            HypercarPreview(car: car)
+            Text(
+                "MK \(currentEvolution.level) — \(currentEvolution.name.uppercased())"
+            )
+            .font(.caption.bold())
+            .foregroundStyle(Color.appBlue)
+            WorkshopVehiclePreview(car: car, evolution: currentEvolution)
                 .frame(height: 240)
 
         }
@@ -202,20 +222,20 @@ struct ShopView: View {
 
             statRow(
                 title: "TOP SPEED",
-                value: "\(car.displayedSpeed) KM/H",
-                progress: car.maxSpeed / 2000
+                value: "\(Int(effectiveStats.maxSpeed * 0.24)) KM/H",
+                progress: effectiveStats.maxSpeed / 3600
             )
 
             statRow(
                 title: "ACCELERATION",
-                value: "\(Int(car.acceleration))",
-                progress: car.acceleration / 160
+                value: "\(Int(effectiveStats.acceleration))",
+                progress: effectiveStats.acceleration / 320
             )
 
             statRow(
                 title: "DURABILITY",
-                value: "\(car.maxHealth) HP",
-                progress: CGFloat(car.maxHealth) / 200
+                value: "\(effectiveStats.maxHealth) HP",
+                progress: CGFloat(effectiveStats.maxHealth) / 450
             )
         }
     }

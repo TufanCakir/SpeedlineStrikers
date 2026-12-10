@@ -1,3 +1,10 @@
+//
+//  AudioSessionController.swift
+//  Speedline Strikers
+//
+//  Created by Tufan Cakir on 09.12.26.
+//
+
 import AVFoundation
 
 /// Owns the audio graph and performs potentially blocking audio work away from the UI.
