@@ -148,9 +148,7 @@ struct GameHeader: View {
     // MARK: - Event Currency Content
 
     private var eventCurrencyContent: some View {
-
         VStack(alignment: .leading, spacing: 16) {
-
             Text("EVENT CURRENCIES")
                 .font(.headline.weight(.black))
                 .italic()
@@ -164,13 +162,18 @@ struct GameHeader: View {
 
             Divider()
 
-            ForEach(eventItems) { item in
-
-                eventCurrencyRow(item)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    ForEach(eventItems) { item in
+                        eventCurrencyRow(item)
+                    }
+                }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: 350)
         }
         .padding(20)
-        .frame(minWidth: 240)
+        .frame(width: 300)
         .foregroundStyle(.white)
     }
 

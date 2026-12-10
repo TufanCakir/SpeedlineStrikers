@@ -11,18 +11,22 @@ struct StartView: View {
 
     let onStart: () -> Void
 
-    // MARK: - State
-
-    @State private var animate = false
-    @State private var isStarting = false
+    // MARK: - Environment
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
+    @Environment(\.scenePhase)
+    private var scenePhase
+
+    // MARK: - State
+
+    @State private var isStarting = false
+    @State private var isVisible = false
+
     // MARK: - Appearance
 
     private var brandGradient: LinearGradient {
-
         LinearGradient(
             colors: Color.appGradientColors,
             startPoint: .bottomLeading,
@@ -30,33 +34,33 @@ struct StartView: View {
         )
     }
 
+    private var shouldAnimate: Bool {
+        isVisible
+            && !reduceMotion
+            && !isStarting
+            && scenePhase == .active
+    }
+
     // MARK: - Body
 
     var body: some View {
-
         GeometryReader { geometry in
-
             let unit = min(
                 geometry.size.width,
                 geometry.size.height
             )
 
-            ZStack {
-
-                Color.black
-                    .ignoresSafeArea()
-
+            Button(action: startGame) {
                 VStack(spacing: 0) {
-
-                    Spacer(minLength: 20)
+                    Spacer(minLength: 16)
 
                     brandSection(unit: unit)
 
-                    Spacer(minLength: 24)
+                    Spacer(minLength: 16)
 
                     startPrompt
 
-                    Spacer(minLength: 24)
+                    Spacer(minLength: 16)
 
                     GameFooter()
                 }
@@ -65,24 +69,22 @@ struct StartView: View {
                     maxWidth: .infinity,
                     maxHeight: .infinity
                 )
-
-                startInteraction
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(isStarting)
+            .accessibilityLabel("Speedline Strikers")
+            .accessibilityHint("Opens the main menu")
         }
+        .background(Color.black.ignoresSafeArea())
         .foregroundStyle(Color.appWhite)
         .preferredColorScheme(.dark)
         .onAppear {
-
             isStarting = false
-            updateAnimation()
-        }
-        .onChange(of: reduceMotion) {
-
-            updateAnimation()
+            isVisible = true
         }
         .onDisappear {
-
-            stopAnimation()
+            isVisible = false
         }
     }
 
@@ -91,16 +93,14 @@ struct StartView: View {
     private func brandSection(
         unit: CGFloat
     ) -> some View {
-
-        VStack(spacing: 18) {
-
+        VStack(spacing: 16) {
             brandLogo(unit: unit)
 
             titleView(unit: unit)
 
             brandDivider
         }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Brand Logo
@@ -108,13 +108,10 @@ struct StartView: View {
     private func brandLogo(
         unit: CGFloat
     ) -> some View {
-
         BrandLogoShape()
             .fill(brandGradient)
-            .frame(
-                width: min(unit * 0.48, 240),
-                height: min(unit * 0.48, 240)
-            )
+            .aspectRatio(1, contentMode: .fit)
+            .frame(width: min(unit * 0.48, 240))
             .accessibilityHidden(true)
     }
 
@@ -123,9 +120,7 @@ struct StartView: View {
     private func titleView(
         unit: CGFloat
     ) -> some View {
-
         VStack(spacing: -4) {
-
             Text("SPEEDLINE")
                 .foregroundStyle(Color.appWhite)
 
@@ -143,13 +138,11 @@ struct StartView: View {
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(.center)
-        .accessibilityLabel("Speedline Strikers")
     }
 
     // MARK: - Brand Divider
 
     private var brandDivider: some View {
-
         Rectangle()
             .fill(
                 LinearGradient(
@@ -169,106 +162,42 @@ struct StartView: View {
     // MARK: - Start Prompt
 
     private var startPrompt: some View {
-
-        VStack(spacing: 14) {
-
+        VStack(spacing: 12) {
             Text("PRESS TO START")
-                .font(
-                    .system(
-                        size: 15,
-                        weight: .bold
-                    )
-                )
+                .font(.subheadline.weight(.heavy))
                 .tracking(5)
                 .foregroundStyle(Color.appWhite)
+                .multilineTextAlignment(.center)
 
             Image(systemName: "chevron.down")
-                .font(
-                    .system(
-                        size: 12,
-                        weight: .bold
-                    )
-                )
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(Color.appBlue)
-                .offset(
-                    y: animate && !reduceMotion ? 5 : 0
-                )
         }
-        .opacity(
-            animate && !reduceMotion ? 0.45 : 1
-        )
+        .phaseAnimator(
+            shouldAnimate ? [false, true] : [false]
+        ) { content, phase in
+            content
+                .opacity(phase ? 0.1 : 1.0)
+        } animation: { _ in
+            .easeInOut(duration: 1.2)
+        }
+        .id(shouldAnimate)
         .accessibilityHidden(true)
-    }
-
-    // MARK: - Start Interaction
-
-    private var startInteraction: some View {
-
-        Button {
-
-            startGame()
-
-        } label: {
-
-            Color.clear
-                .contentShape(Rectangle())
-                .frame(
-                    maxWidth: .infinity,
-                    maxHeight: .infinity
-                )
-        }
-        .buttonStyle(.plain)
-        .disabled(isStarting)
-        .accessibilityLabel("Press to start")
-        .accessibilityHint("Opens the main menu")
     }
 
     // MARK: - Start Action
 
     private func startGame() {
-
-        guard !isStarting else {
-            return
-        }
+        guard !isStarting else { return }
 
         isStarting = true
 
-        stopAnimation()
-
         onStart()
-    }
-
-    // MARK: - Animation
-
-    private func updateAnimation() {
-
-        stopAnimation()
-
-        guard !reduceMotion else {
-            return
-        }
-
-        withAnimation(
-            .easeInOut(duration: 1.2)
-                .repeatForever(autoreverses: true)
-        ) {
-
-            animate = true
-        }
-    }
-
-    private func stopAnimation() {
-
-        withAnimation(nil) {
-
-            animate = false
-        }
     }
 }
 
 // MARK: - Preview
 
 #Preview {
-
     StartView {}
 }
